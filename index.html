@@ -1,0 +1,3196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VISSEL ANALYTICS</title>
+<style>
+:root{--bg:#101114;--p:#19191f;--p2:#222228;--side:#222228;--red:#b51f35;--red2:#dc3049;--text:#f4f4f5;--muted:#9b9ba6;--border:#34343c;--green:#43c88a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;flex-shrink:0;background:var(--side);border-right:1px solid #393941;padding:22px 15px;display:flex;flex-direction:column}
+.app.sidebar-collapsed .sidebar{display:none}
+.brand{padding:3px 8px 22px;border-bottom:1px solid var(--border)}
+.brand h1{font-size:20px;margin:0;font-weight:900}.brand span{font-size:9px;letter-spacing:2px;color:var(--muted)}
+.season-box{margin:17px 0;padding:12px;background:#303038;border:1px solid #41414a;border-radius:10px}
+.season-box label{font-size:10px;color:var(--muted);display:block;margin-bottom:7px}
+.season-box select{width:100%;background:#19191f;color:white;border:1px solid #484850;border-radius:7px;padding:9px}
+.nav-label{font-size:10px;color:#9696a1;padding:14px 9px 7px;letter-spacing:1.4px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{border:1px solid transparent;background:transparent;color:#c8c8d1;padding:11px 10px;border-radius:8px;text-align:left;font-size:13px;display:flex;gap:10px;align-items:center}
+.nav button:hover{background:#303038}.nav button.active{background:#b51f3530;border-color:#7d2634;color:white}
+.ico{width:20px;text-align:center;color:#a5a5b0}
+.sidebar-bottom{margin-top:auto;padding-top:20px}
+.sidebar-bottom button{width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:#c8c8d1}
+.main{flex:1;min-width:0}.topbar{height:65px;padding:0 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top-left{display:flex;align-items:center;gap:12px}.page-title{font-weight:800;font-size:14px;letter-spacing:.7px}.top-actions{display:flex;gap:8px}
+.btn{border:1px solid var(--border);background:var(--p2);color:white;padding:9px 13px;border-radius:8px;font-size:12px}
+.btn:hover{border-color:#777}.btn-red{background:var(--red);border-color:var(--red)}.btn-small{padding:7px 10px;font-size:11px}
+.content{padding:25px;max-width:1500px;margin:auto}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}
+.page-header h2{font-size:24px;margin:0 0 6px}.page-header p{color:var(--muted);font-size:12px;margin:0}
+.eyebrow{font-size:10px;color:#e03a50;letter-spacing:2px;font-weight:800;margin-bottom:7px}
+.grid{display:grid;gap:15px}.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--p);border:1px solid var(--border);border-radius:12px;padding:17px}
+.stat-label{color:var(--muted);font-size:11px}.stat-value{font-size:27px;font-weight:850;margin:9px 0 5px}.stat-sub{font-size:11px;color:var(--muted)}
+.dashboard-grid{grid-template-columns:1.35fr 1fr;margin-top:15px}
+.card-title{font-size:13px;font-weight:800;margin-bottom:15px}
+.banner{background:linear-gradient(115deg,#35111a,#1d1c22);border:1px solid #612330;padding:18px;border-radius:12px;margin-bottom:18px;display:flex;justify-content:space-between;gap:15px;align-items:center}
+.banner strong{font-size:17px}.banner small{display:block;color:#bcb4ba;margin-top:5px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--border);font-size:12px}
+th{color:var(--muted);font-weight:600;font-size:10px;letter-spacing:.5px}td{color:#e7e7eb}
+.result{display:inline-block;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:800}
+.WIN{background:#163b2c;color:#57d69a}.DRAW{background:#3b3420;color:#f3c75e}.LOSS{background:#3d2027;color:#ff7184}
+.form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+ width:100%;
+}
+
+.field{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ min-width:0;
+}
+
+.field label{
+ font-size:11px;
+ color:#b5b5bf;
+}
+
+.field input,
+.field select,
+.field textarea{
+ display:block;
+ width:100%;
+ min-width:0;
+ box-sizing:border-box;
+ background:#111116;
+ border:1px solid #3c3c45;
+ color:white;
+ padding:10px 12px;
+ border-radius:8px;
+ outline:none;
+ font:inherit;
+ font-size:13px;
+}
+
+.field input,
+.field select{
+ height:42px;
+}
+
+.field textarea{
+ min-height:100px;
+ resize:vertical;
+}
+
+.field.full{
+ grid-column:1/-1;
+}
+.field textarea{min-height:80px;resize:vertical}.full{grid-column:1/-1}#fDate{box-sizing:border-box;max-width:100%;min-width:0}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input,.toolbar select{background:#18181e;color:white;border:1px solid var(--border);border-radius:8px;padding:9px}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}
+.notice{background:#29242a;border:1px solid #55404a;padding:12px;border-radius:9px;font-size:12px;color:#d8cbd0;margin-bottom:15px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.mini-list{display:flex;flex-direction:column;gap:9px}
+.mini-row{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#222228;border-radius:8px;font-size:12px;gap:10px}
+.muted{color:var(--muted)}.actions-cell{display:flex;gap:5px}
+.mobile-menu{display:inline-flex;align-items:center;justify-content:center;min-width:40px}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:15px;padding-bottom:3px}
+.tabs button{white-space:nowrap;background:#222228;border:1px solid var(--border);color:#aaa;padding:10px 13px;border-radius:8px;font-size:11px}
+.tabs button.active{background:#b51f3530;border-color:#9d2c40;color:white}
+.detail-score{display:flex;align-items:center;justify-content:center;gap:20px;padding:25px 10px}
+.detail-team{text-align:center;flex:1}.detail-team strong{font-size:18px;display:block}.detail-team small{color:var(--muted)}
+.score{font-size:38px;font-weight:900}.detail-meta{text-align:center;color:var(--muted);font-size:12px;margin-bottom:15px}
+.event{display:grid;grid-template-columns:60px 75px 1fr;gap:10px;padding:12px;border-bottom:1px solid var(--border);font-size:12px;align-items:center}
+.event-time{font-weight:800;color:#ed4056}.event-type{color:var(--muted)}
+.player-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.player-card{background:var(--p);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:.15s}
+.player-card:hover{border-color:#8f2b3c;transform:translateY(-2px)}
+.player-top{display:flex;gap:12px;align-items:center}.player-number{width:52px;height:52px;border-radius:10px;background:#29252b;border:1px solid #5b3039;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#e5485d}
+.player-name{font-weight:800;font-size:15px}.player-meta{color:var(--muted);font-size:11px;margin-top:4px}
+.player-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.tag{font-size:10px;padding:4px 7px;background:#292930;border:1px solid #383840;border-radius:5px;color:#c5c5ce}
+.profile-header{display:flex;gap:20px;align-items:center;padding:22px;background:linear-gradient(120deg,#35111a,#1b1b21);border:1px solid #612330;border-radius:12px;margin-bottom:15px}
+.profile-number{width:90px;height:90px;display:flex;align-items:center;justify-content:center;background:#242229;border:1px solid #6b2937;border-radius:15px;font-size:40px;font-weight:900;color:#e7485d}
+.profile-name{font-size:26px;font-weight:900}.profile-sub{color:#bbb;font-size:12px;margin-top:6px}
+.analysis-header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:15px}
+.analysis-profile{display:flex;align-items:center;gap:15px;min-width:0}
+.analysis-profile .profile-number{width:68px;height:68px;font-size:30px;flex-shrink:0}.analysis-profile .profile-name{font-size:22px}
+.analysis-tabs{margin-top:20px}.analysis-section-title{font-size:13px;font-weight:800;margin-bottom:12px}
+.analysis-metric{background:#222228;border:1px solid #34343c;border-radius:10px;padding:14px}
+.analysis-metric .stat-value{font-size:23px}
+.analysis-note{width:100%;min-height:110px;background:#111116;border:1px solid #3c3c45;color:white;border-radius:8px;padding:11px;resize:vertical}
+.metric-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--border);font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center;padding:15px}
+.modal{width:min(720px,100%);max-height:90vh;overflow:auto;background:#19191f;border:1px solid #444;border-radius:14px;padding:22px}
+.modal h3{margin:0 0 17px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292930;border:1px solid #555;padding:12px 18px;border-radius:9px;z-index:150;font-size:12px}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:#0008;z-index:29}
+.chart{display:flex;flex-direction:column;gap:8px}
+.chart-row{display:grid;grid-template-columns:95px 1fr 45px;gap:8px;align-items:center;font-size:11px}
+.chart-bar-bg{height:10px;background:#303038;border-radius:99px;overflow:hidden}
+.chart-bar{height:100%;background:linear-gradient(90deg,#b51f35,#dc3049);border-radius:99px}
+.trend-chart{width:100%;height:250px;overflow-x:auto}
+.trend-chart svg{min-width:500px;width:100%;height:100%}
+.chart-legend{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:10px}
+.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+@media(min-width:701px){.sidebar-backdrop{display:none!important}.sidebar{position:relative;left:auto;transform:none}.sidebar.open{left:auto}}
+@media(max-width:1000px){.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .sidebar{position:fixed;z-index:30;left:-260px;top:0;bottom:0;width:245px;transition:left .22s ease}
+ .sidebar.open{left:0}.app.sidebar-collapsed .sidebar{display:flex}.sidebar-backdrop.show{display:block}
+ .topbar{padding:0 14px}.content{padding:17px}.page-header h2{font-size:20px}
+ .form-grid{grid-template-columns:1fr}.full{grid-column:auto}.two-col{grid-template-columns:1fr}
+ .banner{align-items:flex-start;flex-direction:column}.stats-grid{grid-template-columns:repeat(2,1fr)}
+ .stat-value{font-size:22px}.player-grid{grid-template-columns:1fr}
+ .profile-header{align-items:flex-start}.profile-number{width:68px;height:68px;font-size:30px}
+ .profile-name{font-size:21px}.analysis-profile{align-items:flex-start}
+}
+  @media(max-width:600px){
+ .form-grid{
+  grid-template-columns:1fr;
+ }
+
+ .field.full{
+  grid-column:auto;
+ }
+}
+  /* PLAYER MODAL ALIGNMENT FIX */
+.modal .form-grid{
+ align-items:start !important;
+ grid-auto-rows:max-content;
+}
+
+.modal .form-grid .field{
+ align-self:start !important;
+ min-width:0;
+ height:auto !important;
+}
+
+.modal .form-grid .field input,
+.modal .form-grid .field select{
+ display:block;
+ width:100%;
+ height:44px !important;
+ min-height:44px !important;
+ max-height:44px !important;
+ box-sizing:border-box !important;
+}
+
+.modal .form-grid .field input[type="date"]{
+ -webkit-appearance:none;
+ appearance:none;
+}
+  /* PLAYER FORM SIZE FIX */
+.field input,
+.field select{
+ height:44px !important;
+ min-height:44px !important;
+ max-height:44px !important;
+ box-sizing:border-box !important;
+ padding:8px 12px !important;
+ line-height:normal !important;
+}
+
+.field input[type="date"]{
+ height:44px !important;
+ min-height:44px !important;
+ max-height:44px !important;
+ box-sizing:border-box !important;
+}
+
+.field textarea{
+ min-height:100px !important;
+ box-sizing:border-box !important;
+}
+.badge.gold{
+ background:#d4af37;
+ color:#171717;
+}
+.badge.silver{
+ background:#aeb5bf;
+ color:#171717;
+}
+.badge.bronze{
+ background:#b87333;
+ color:#fff;
+}
+
+/* 順位バッジの改行防止 */
+.badge.gold,
+.badge.silver,
+.badge.bronze{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ white-space:nowrap;
+ min-width:42px;
+ padding:5px 8px;
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><h1>VISSEL ANALYTICS</h1><span>FOOTBALL PERFORMANCE & MATCH ANALYSIS</span></div>
+<div class="season-box"><label>ACTIVE SEASON</label><select id="seasonSelect"></select></div>
+<div class="nav-label">MAIN MENU</div>
+<nav class="nav" id="nav">
+<button data-page="HOME" class="active"><span class="ico">⌂</span>HOME</button>
+<button data-page="MATCH CENTER"><span class="ico">▣</span>MATCH CENTER</button>
+<button data-page="TEAM ANALYSIS"><span class="ico">◈</span>TEAM ANALYSIS</button>
+<button data-page="PLAYER ANALYSIS"><span class="ico">♙</span>PLAYER ANALYSIS</button>
+<button data-page="COMPARISON"><span class="ico">⇄</span>COMPARISON</button>
+<button data-page="REPORT STUDIO"><span class="ico">▤</span>REPORT STUDIO</button>
+<button data-page="PLAYER DATABASE"><span class="ico">♧</span>PLAYER DATABASE</button>
+<button data-page="CUSTOM ANALYSIS"><span class="ico">⌘</span>CUSTOM ANALYSIS</button>
+<button data-page="RESEARCH HUB"><span class="ico">⌕</span>RESEARCH HUB</button>
+<button data-page="VISSEL AI"><span class="ico">✦</span>VISSEL AI</button>
+<button data-page="DATA SOURCES"><span class="ico">↗</span>DATA SOURCES</button>
+<button data-page="DATA MANAGEMENT"><span class="ico">▦</span>DATA MANAGEMENT</button>
+<button data-page="SETTINGS"><span class="ico">⚙</span>SETTINGS</button>
+</nav>
+<div class="sidebar-bottom"><button onclick="openSeasonManager()">⚙ SEASON MANAGEMENT</button></div>
+</aside>
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+<main class="main">
+<header class="topbar">
+<div class="top-left"><button class="btn mobile-menu" id="sidebarToggle" onclick="toggleSidebar()">☰</button><div class="page-title" id="topTitle">HOME</div></div>
+<div class="top-actions"><button class="btn" onclick="openSearch()">⌕ Search</button><button class="btn" onclick="showToast('通知機能は今後拡張予定です')">♧</button></div>
+</header>
+<div class="content" id="content"></div>
+</main>
+</div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const STORAGE_KEY="visselAnalytics_v04",SIDEBAR_KEY="visselAnalytics_sidebar_v1";
+let state=loadState(),currentPage="HOME",editingMatch=null,detailId=null,detailTab="OVERVIEW",editingPlayer=null,profileId=null;
+let analysisPlayerId=null,analysisTab="OVERVIEW",analysisSearch="",teamTab="OVERVIEW";
+
+function defaultState(){return{activeSeason:"2026/27",seasons:["2026/27"],matches:[],players:[]}}
+
+
+
+function loadState(){
+ const backupKey=STORAGE_KEY+"_backup";
+
+ function parseData(raw){
+  if(!raw)return null;
+  try{
+   let c=JSON.parse(raw);
+   if(c&&Array.isArray(c.matches)&&Array.isArray(c.seasons)){
+    c.players=c.players||[];
+    return c;
+   }
+  }catch(e){}
+  return null;
+ }
+
+ let raw=localStorage.getItem(STORAGE_KEY);
+ let current=parseData(raw);
+
+ if(current)return current;
+
+ let backup=parseData(localStorage.getItem(backupKey));
+
+ if(backup){
+  alert("通常データを読み込めなかったため、バックアップから復元しました。");
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(backup));
+  return backup;
+ }
+
+ let old=parseData(localStorage.getItem("visselAnalytics_v03"))||
+         parseData(localStorage.getItem("visselAnalytics_v02"));
+
+ if(old){
+  old.seasons=old.seasons||["2026/27"];
+  old.activeSeason=old.activeSeason||"2026/27";
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(old));
+  return old;
+ }
+
+ if(raw||localStorage.getItem(backupKey)){
+  alert("保存データとバックアップの読み込みに失敗しました。データを上書きしないでください。");
+ }
+
+ return defaultState();
+}
+function saveBackupHistory(data){
+ const key=STORAGE_KEY+"_history";
+ let history=[];
+
+ try{
+  history=JSON.parse(localStorage.getItem(key)||"[]");
+  if(!Array.isArray(history))history=[];
+ }catch(e){
+  history=[];
+ }
+
+ history.unshift({
+  savedAt:new Date().toISOString(),
+  data:data
+ });
+
+ history=history.slice(0,5);
+
+ localStorage.setItem(key,JSON.stringify(history));
+}
+function checkBackupHistory(){
+ const key=STORAGE_KEY+"_history";
+
+ try{
+  let history=JSON.parse(localStorage.getItem(key)||"[]");
+
+  if(!Array.isArray(history)||history.length===0){
+   alert("バックアップ履歴がありません。");
+   return;
+  }
+
+  let message="バックアップ履歴\n\n";
+
+  history.forEach((item,i)=>{
+   let data=JSON.parse(item.data);
+   message+=(i+1)+"世代目\n";
+   message+="保存日時："+new Date(item.savedAt).toLocaleString()+"\n";
+   message+="試合数："+(data.matches||[]).length+"\n\n";
+  });
+
+  let choice=prompt(message+"復元する世代の番号を入力してください。\nキャンセルで戻ります。");
+
+  if(choice===null)return;
+
+  let index=Number(choice)-1;
+
+  if(!Number.isInteger(index)||index<0||index>=history.length){
+   alert("番号が正しくありません。");
+   return;
+  }
+
+  restoreBackupHistory(index);
+
+ }catch(e){
+  alert("履歴の確認に失敗しました。\n"+e.message);
+ }
+}
+function restoreBackupHistory(index){
+ const key=STORAGE_KEY+"_history";
+
+ try{
+  let history=JSON.parse(localStorage.getItem(key)||"[]");
+  let item=history[index];
+
+  if(!item||!item.data){
+   alert("指定したバックアップが見つかりません。");
+   return;
+  }
+
+  let restored=JSON.parse(item.data);
+
+  if(!restored||
+     !Array.isArray(restored.matches)||
+     !Array.isArray(restored.players)||
+     !Array.isArray(restored.seasons)){
+   alert("バックアップの形式が正しくありません。");
+   return;
+  }
+
+  if(!confirm(
+   "このバックアップを復元しますか？\n"+
+   "現在のデータも履歴に保存してから復元します。"
+  ))return;
+
+  // 復元前のデータを先に履歴へ保存
+  saveBackupHistory(JSON.stringify(state));
+
+  state=restored;
+  saveState();
+
+  alert("バックアップを復元しました。");
+location.reload();
+
+ }catch(e){
+  alert("復元に失敗しました。\n"+e.message);
+ }
+}
+function saveState(){
+ let data=JSON.stringify(state);
+
+ try{
+  localStorage.setItem(STORAGE_KEY,data);
+  localStorage.setItem(STORAGE_KEY+"_backup",data);
+  saveBackupHistory(data);
+ }catch(e){
+  alert("データの保存に失敗しました。容量不足の可能性があります。\n"+e.message);
+ }
+}
+function checkBackup(){
+ let backup=localStorage.getItem(STORAGE_KEY+"_backup");
+
+ if(!backup){
+  alert("バックアップが見つかりません。");
+  return;
+ }
+
+ try{
+  let data=JSON.parse(backup);
+
+  alert(
+   "バックアップ確認 OK\n"+
+   "試合数："+(data.matches||[]).length+"\n"+
+   "選手数："+(data.players||[]).length+"\n"+
+   "シーズン数："+(data.seasons||[]).length
+  );
+ }catch(e){
+  alert("バックアップの読み込みに失敗しました。");
+ }
+}
+function checkStorageStatus(){
+ const keys=[
+  STORAGE_KEY,
+  STORAGE_KEY+"_backup",
+  STORAGE_KEY+"_history",
+  "visselAnalytics_v03",
+  "visselAnalytics_v02"
+ ];
+
+ let result="保存データ診断\n\n";
+
+ keys.forEach(key=>{
+  let raw=localStorage.getItem(key);
+
+  if(!raw){
+   result+=key+": なし\n\n";
+   return;
+  }
+
+  try{
+   let d=JSON.parse(raw);
+
+   if(key.endsWith("_history")){
+    result+=key+
+     "\n保存世代数："+(Array.isArray(d)?d.length:"形式エラー")+"\n\n";
+   }else{
+    result+=key+
+     "\n試合数："+(d.matches||[]).length+
+     " / 選手数："+(d.players||[]).length+"\n\n";
+   }
+  }catch(e){
+   result+=key+": 読み込みエラー\n\n";
+  }
+ });
+
+ alert(result);
+}
+function startYear(s){return parseInt((s||"2026/27").split("/")[0])}
+function nextSeason(s){let y=startYear(s);return`${y+1}/${String(y+2).slice(-2)}`}
+function ensureSeason(s){if(!state.seasons.includes(s))state.seasons.push(s)}
+function seasonMatches(){return state.matches.filter(m=>m.season===state.activeSeason)}
+function playersThisSeason(){return state.players.filter(p=>p.status!=="退団"||p.statusSeason===state.activeSeason)}
+function stats(ms){let w=0,d=0,l=0,gf=0,ga=0;ms.forEach(m=>{gf+=+m.gf||0;ga+=+m.ga||0;if(m.gf>m.ga)w++;else if(m.gf===m.ga)d++;else l++});return{p:ms.length,w,d,l,gf,ga,gd:gf-ga,wr:ms.length?Math.round(w/ms.length*100):0,pts:w*3+d}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showToast(m){let t=document.getElementById("toast");t.textContent=m;t.style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display="none",2500)}
+function isMobile(){return window.innerWidth<=700}
+function toggleSidebar(){if(isMobile()){let sb=document.getElementById("sidebar"),bd=document.getElementById("sidebarBackdrop"),o=sb.classList.toggle("open");bd.classList.toggle("show",o);return}let a=document.getElementById("app"),c=a.classList.toggle("sidebar-collapsed");localStorage.setItem(SIDEBAR_KEY,c?"closed":"open")}
+function closeSidebar(){document.getElementById("sidebar").classList.remove("open");document.getElementById("sidebarBackdrop").classList.remove("show")}
+function restoreSidebar(){let s=localStorage.getItem(SIDEBAR_KEY),a=document.getElementById("app");if(isMobile()){a.classList.remove("sidebar-collapsed");closeSidebar()}else{closeSidebar();a.classList.toggle("sidebar-collapsed",s==="closed")}}
+window.addEventListener("resize",restoreSidebar);
+function setPage(p){currentPage=p;profileId=null;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));document.getElementById("topTitle").textContent=p;if(isMobile())closeSidebar();render()}
+document.getElementById("nav").onclick=e=>{let b=e.target.closest("button[data-page]");if(b)setPage(b.dataset.page)};
+function render(){
+if(currentPage==="HOME")renderHome();
+else if(currentPage==="MATCH CENTER")renderMatchCenter();
+else if(currentPage==="TEAM ANALYSIS")renderTeamAnalysis();
+else if(currentPage==="PLAYER DATABASE")renderPlayers();
+else if(currentPage==="PLAYER ANALYSIS")renderPlayerAnalysis();
+else if(currentPage==="PLAYER PROFILE")renderProfile();
+else if(currentPage==="MATCH DETAIL")renderDetail();
+else if(currentPage==="COMPARISON")renderComparison();
+else renderPlaceholder(currentPage)
+}
+function banner(){return`<div class="banner"><div><strong>${esc(state.activeSeason)} SEASON</strong><small>VISSEL KOBE · PERSONAL ANALYSIS DATABASE</small></div><button class="btn btn-small" onclick="openSeasonManager()">SEASON MANAGEMENT</button></div>`}
+
+function matchRow(m,actions=true){
+ let r=m.gf>m.ga?"WIN":m.gf===m.ga?"DRAW":"LOSS";
+
+ const stageText=[
+  m.stage||"",
+  m.leg||""
+ ].filter(Boolean).join(" ");
+
+ return `<tr>
+  <td>${esc(m.date||"-")}</td>
+  <td>
+   ${esc(m.competition||"-")}
+   ${stageText?`<div class="muted">${esc(stageText)}</div>`:""}
+  </td>
+  <td>vs ${esc(m.opponent)}</td>
+  <td><strong>${m.gf} - ${m.ga}</strong></td>
+  <td><span class="result ${r}">${r}</span></td>
+  ${actions?`<td>
+   <div class="actions-cell">
+    <button class="btn btn-small" onclick="openDetail('${m.id}')">詳細</button>
+    <button class="btn btn-small" onclick="editMatch('${m.id}')">編集</button>
+    <button class="btn btn-small" onclick="deleteMatch('${m.id}')">削除</button>
+   </div>
+  </td>`:""}
+ </tr>`;
+}
+
+function renderHome(){let ms=seasonMatches(),s=stats(ms),recent=[...ms].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5);document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">DASHBOARD</div><h2>HOME</h2><p>シーズンの分析状況を一覧で確認</p></div><button class="btn" onclick="setPage('MATCH CENTER')">＋ 試合を登録</button></div><div class="grid stats-grid"><div class="card"><div class="stat-label">MATCHES PLAYED</div><div class="stat-value">${s.p}</div><div class="stat-sub">登録済み試合</div></div><div class="card"><div class="stat-label">WIN RATE</div><div class="stat-value">${s.wr}%</div><div class="stat-sub">${s.w}勝 ${s.d}分 ${s.l}敗</div></div><div class="card"><div class="stat-label">GOALS</div><div class="stat-value">${s.gf}</div><div class="stat-sub">総得点</div></div><div class="card"><div class="stat-label">GOAL DIFFERENCE</div><div class="stat-value">${s.gd>0?"+":""}${s.gd}</div><div class="stat-sub">得点 ${s.gf} / 失点 ${s.ga}</div></div></div><div class="grid dashboard-grid"><div class="card"><div class="card-title">RECENT MATCHES</div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>DATE</th><th>COMPETITION</th><th>OPPONENT</th><th>SCORE</th><th>RESULT</th></tr></thead><tbody>${recent.map(m=>matchRow(m,false)).join("")}</tbody></table></div>`:`<div class="empty">まだ試合データがありません</div>`}</div><div class="card"><div class="card-title">SEASON RECORD</div><div class="mini-list">${[['勝利',s.w],['引き分け',s.d],['敗戦',s.l],['得点',s.gf],['失点',s.ga]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join("")}</div></div></div><div class="grid dashboard-grid"><div class="card"><div class="card-title">QUICK ACCESS</div><div class="mini-list">${["MATCH CENTER","TEAM ANALYSIS","PLAYER DATABASE","PLAYER ANALYSIS","COMPARISON"].map(p=>`<div class="mini-row" onclick="setPage('${p}')" style="cursor:pointer"><span>${p}</span><span>→</span></div>`).join("")}</div></div><div class="card"><div class="card-title">DATABASE STATUS</div><div class="mini-list"><div class="mini-row"><span>登録試合</span><strong>${ms.length}</strong></div><div class="mini-row"><span>登録選手</span><strong>${state.players.length}</strong></div><div class="mini-row"><span>登録シーズン</span><strong>${state.seasons.length}</strong></div><div class="mini-row"><span>保存状況</span><strong style="color:var(--green)">LOCAL</strong></div></div></div></div>`}
+
+/* MATCH CENTER */
+function renderMatchCenter(){let ms=[...seasonMatches()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")),s=stats(ms);document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">MATCH DATABASE</div><h2>MATCH CENTER</h2><p>公式戦の記録・登録・詳細分析</p></div><button class="btn btn-red" onclick="openMatchForm()">＋ ADD MATCH</button></div><div class="grid stats-grid"><div class="card"><div class="stat-label">PLAYED</div><div class="stat-value">${s.p}</div></div><div class="card"><div class="stat-label">W-D-L</div><div class="stat-value">${s.w}-${s.d}-${s.l}</div></div><div class="card"><div class="stat-label">GOALS</div><div class="stat-value">${s.gf} : ${s.ga}</div></div><div class="card"><div class="stat-label">WIN RATE</div><div class="stat-value">${s.wr}%</div></div></div><div class="card" style="margin-top:15px"><div class="toolbar"><input id="matchSearch" placeholder="対戦相手・大会で検索" oninput="filterMatches()"><select id="resultFilter" onchange="filterMatches()"><option value="">全結果</option><option value="WIN">勝利</option><option value="DRAW">引き分け</option><option value="LOSS">敗戦</option></select><select id="venueFilter" onchange="filterMatches()">
+<option value="">開催地（すべて）</option>
+<option value="HOME">ホーム</option>
+<option value="AWAY">アウェイ</option>
+<option value="NEUTRAL">中立地</option>
+</select><button class="btn" onclick="exportJSON()">バックアップ</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>COMPETITION</th><th>OPPONENT</th><th>SCORE</th><th>RESULT</th><th>ACTIONS</th></tr></thead><tbody id="matchTable">${ms.map(m=>matchRow(m)).join("")}</tbody></table>${ms.length?"":`<div class="empty">試合データがありません。ADD MATCHから登録してください。</div>`}</div></div>`}
+function filterMatches(){let q=document.getElementById("matchSearch").value.toLowerCase(),rf=document.getElementById("resultFilter").value,vf=document.getElementById("venueFilter").value;let ms=seasonMatches().filter(m=>{let r=m.gf>m.ga?"WIN":m.gf===m.ga?"DRAW":"LOSS";return(!q||(m.opponent+" "+m.competition).toLowerCase().includes(q))&&(!rf||rf===r)&&(!vf||vf===m.venue)}).sort((a,b)=>(a.date||"").localeCompare(b.date||""));document.getElementById("matchTable").innerHTML=ms.map(m=>matchRow(m)).join("")}
+
+function getMatchCompetitionType(m){
+ if(m.competitionType)return m.competitionType;
+
+ const c=m.competition||"";
+
+ if(c.includes("J1"))return "J1";
+ if(c.includes("ルヴァン"))return "LEV";
+ if(c.includes("天皇杯"))return "EMPEROR";
+ if(c.includes("ACLE"))return "ACLE";
+ if(c.includes("ACL2")||c.includes("ACL"))return "ACL2";
+ if(c.includes("親善"))return "FRIENDLY";
+
+ return "";
+}
+function updateMatchStages(selectedStage="",selectedLeg=""){
+ const comp=document.getElementById("fComp").value;
+ const season=state.activeSeason;
+
+ const stages={
+  J1:Array.from({length:38},(_,i)=>`第${i+1}節`),
+
+  LEV:[
+   "1回戦","2回戦","3回戦","4回戦",
+   "準々決勝","準決勝","決勝"
+  ],
+
+  EMPEROR:[
+   "1回戦","2回戦","3回戦","4回戦",
+   "準々決勝","準決勝","決勝"
+  ],
+
+  ACLE:[
+   ...Array.from({length:8},(_,i)=>`MD${i+1}`),
+   "ラウンド16","準々決勝","準決勝","決勝"
+  ],
+
+  ACL2:[
+   ...Array.from({length:6},(_,i)=>`MD${i+1}`),
+   "ラウンド16","準々決勝","準決勝","決勝"
+  ],
+
+  FRIENDLY:[]
+ };
+
+ const legStages={
+  LEV:["準々決勝","準決勝"],
+  ACLE:["ラウンド16"],
+  ACL2:["ラウンド16","準々決勝","準決勝"]
+ };
+
+ const legOptions={
+  LEV:["第1戦","第2戦"],
+  ACLE:["1st Leg","2nd Leg"],
+  ACL2:["1st Leg","2nd Leg"]
+ };
+
+ const existing=state.matches.filter(m=>
+  m.season===season &&
+  getMatchCompetitionType(m)===comp &&
+  m.id!==editingMatch
+ );
+
+ const available=(stages[comp]||[]).filter(stage=>{
+  const used=existing.filter(m=>m.stage===stage);
+
+  if(!(legStages[comp]||[]).includes(stage)){
+   return used.length===0;
+  }
+
+  return legOptions[comp].some(leg=>
+   !used.some(m=>m.leg===leg)
+  );
+ });
+
+ if(selectedStage&&!available.includes(selectedStage)){
+  available.push(selectedStage);
+ }
+
+ const el=document.getElementById("fStage");
+
+ el.innerHTML=
+  `<option value="">選択してください</option>`+
+  available.map(s=>
+   `<option value="${s}" ${s===selectedStage?"selected":""}>${s}</option>`
+  ).join("");
+
+ updateMatchLegs(selectedLeg);
+}
+
+function updateMatchLegs(selectedLeg=""){
+ const comp=document.getElementById("fComp").value;
+ const stage=document.getElementById("fStage").value;
+
+ let legs=[];
+
+ if(comp==="LEV" && ["準々決勝","準決勝"].includes(stage)){
+  legs=["第1戦","第2戦"];
+ }
+
+ if(comp==="ACLE" && stage==="ラウンド16"){
+  legs=["1st Leg","2nd Leg"];
+ }
+
+ if(comp==="ACL2" && ["ラウンド16","準々決勝","準決勝"].includes(stage)){
+  legs=["1st Leg","2nd Leg"];
+ }
+
+ const field=document.getElementById("fLegField");
+ const el=document.getElementById("fLeg");
+
+ field.style.display=legs.length?"block":"none";
+
+ el.innerHTML=legs.map(l=>
+  `<option value="${l}" ${l===selectedLeg?"selected":""}>${l}</option>`
+ ).join("");
+}
+
+function openMatchForm(id=null){
+ editingMatch=id;
+
+ let m=id?state.matches.find(x=>x.id===id):null;
+
+ const oldComp=m?.competitionType||(
+  m?.competition?.includes("J1")?"J1":
+  m?.competition?.includes("ルヴァン")?"LEV":
+  m?.competition?.includes("天皇杯")?"EMPEROR":
+  m?.competition?.includes("ACLE")?"ACLE":
+  m?.competition?.includes("ACL2")||m?.competition?.includes("ACL")?"ACL2":
+  m?.competition?.includes("親善")?"FRIENDLY":"J1"
+ );
+
+ const season=state.activeSeason;
+const cupNumber=Number(String(season).slice(0,4))-1920;
+
+const comps=[
+ ["J1",`${season} 明治安田J1リーグ`],
+ ["LEV",`${season} ルヴァンカップ`],
+ ["EMPEROR",`第${cupNumber}回天皇杯`],
+ ["ACLE",`${season} ACLE`],
+ ["ACL2",`${season} ACL2`],
+ ["FRIENDLY","親善試合"]
+];
+
+ document.getElementById("modal").innerHTML=`
+  <h3>${m?"試合データ編集":"試合登録"}</h3>
+
+  <div class="form-grid">
+
+   <div class="field">
+    <label>大会</label>
+    <select id="fComp" onchange="updateMatchStages()">
+     ${comps.map(([v,n])=>
+      `<option value="${v}" ${v===oldComp?"selected":""}>${n}</option>`
+     ).join("")}
+    </select>
+   </div>
+
+   <div class="field full">
+    <label>日付</label>
+    <input id="fDate" type="date" value="${esc(m?.date||"")}">
+   </div>
+
+   <div class="field">
+    <label>節・ラウンド</label>
+    <select id="fStage" onchange="updateMatchLegs()"></select>
+   </div>
+
+   <div class="field" id="fLegField" style="display:none">
+    <label>試合区分</label>
+    <select id="fLeg"></select>
+   </div>
+
+   <div class="field">
+    <label>対戦相手</label>
+    <input id="fOpponent" value="${esc(m?.opponent||"")}" placeholder="チーム名">
+   </div>
+
+   <div class="field">
+    <label>開催地</label>
+    <select id="fVenue">
+     <option value="HOME" ${m?.venue==="HOME"?"selected":""}>ホーム</option>
+     <option value="AWAY" ${m?.venue==="AWAY"?"selected":""}>アウェイ</option>
+     <option value="NEUTRAL" ${m?.venue==="NEUTRAL"?"selected":""}>中立地</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>ヴィッセル神戸 得点</label>
+    <input id="fGF" type="number" min="0" value="${m?.gf??""}">
+   </div>
+
+   <div class="field">
+    <label>相手 得点</label>
+    <input id="fGA" type="number" min="0" value="${m?.ga??""}">
+   </div>
+
+   <div class="field full">
+    <label>メモ</label>
+    <textarea id="fNote">${esc(m?.note||"")}</textarea>
+   </div>
+
+  </div>
+
+  <div class="modal-actions">
+   <button class="btn" onclick="closeModal()">キャンセル</button>
+   <button class="btn btn-primary" onclick="saveMatch()">保存</button>
+  </div>
+ `;
+
+ updateMatchStages(m?.stage||"",m?.leg||"");
+
+ openModal();
+}
+function saveMatch(){
+ let date=fDate.value;
+ let opponent=fOpponent.value.trim();
+ let gf=fGF.value;
+ let ga=fGA.value;
+
+ if(!date||!opponent||gf===""||ga===""){
+  showToast("必要項目を入力してください");
+  return;
+ }
+
+ if(+gf<0||+ga<0){
+  showToast("スコアは0以上");
+  return;
+ }
+
+ const comp=fComp.value;
+
+ const season=state.activeSeason;
+ const cupNumber=Number(String(season).slice(0,4))-1920;
+
+ const compNames={
+  J1:`${season} 明治安田J1リーグ`,
+  LEV:`${season} ルヴァンカップ`,
+  EMPEROR:`第${cupNumber}回天皇杯`,
+  ACLE:`${season} ACLE`,
+  ACL2:`${season} ACL2`,
+  FRIENDLY:"親善試合"
+ };
+
+ let old=editingMatch
+  ?state.matches.find(m=>m.id===editingMatch)
+  :null;
+
+ let data={
+  ...(old||{}),
+  id:old?.id||"m_"+Date.now(),
+  season:state.activeSeason,
+  competitionType:comp,
+  competition:compNames[comp],
+  stage:fStage.value,
+  leg:fLeg.value||"",
+  date,
+  opponent,
+  venue:fVenue.value,
+  gf:+gf,
+  ga:+ga,
+  note:fNote.value,
+  detail:old?.detail||{
+   stats:{},
+   events:[],
+   tactics:{},
+   review:"",
+   sources:[]
+  }
+ };
+
+ if(old)Object.assign(old,data);
+ else state.matches.push(data);
+
+ ensureSeason(state.activeSeason);
+ saveState();
+ closeModal();
+ render();
+ showToast(old?"試合データ更新":"試合登録完了");
+}
+
+function editMatch(id){openMatchForm(id)}
+function deleteMatch(id){let m=state.matches.find(x=>x.id===id);if(m&&confirm(`${m.opponent}戦のデータを削除しますか？`)){state.matches=state.matches.filter(x=>x.id!==id);saveState();render();showToast("削除しました")}}
+function getMatch(id){return state.matches.find(m=>m.id===id)}
+  let statsPeriod="all";
+  let selectedShotId=null;
+  let shotTeamFilter="all";
+function openDetail(id,tab="OVERVIEW"){detailId=id;detailTab=tab;currentPage="MATCH DETAIL";document.getElementById("topTitle").textContent="MATCH DETAIL";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page==="MATCH CENTER"));renderDetail()}
+function renderDetail(){let m=getMatch(detailId);if(!m)return setPage("MATCH CENTER");m.detail=m.detail||{stats:{},events:[],shots:[],tactics:{},review:"",sources:[]};
+m.detail.shots=m.detail.shots||[];let d=m.detail,r=m.gf>m.ga?"WIN":m.gf===m.ga?"DRAW":"LOSS",tabs=["OVERVIEW","TEAM STATS","SHOT MAP","TIMELINE","TACTICS","REVIEW","DATA SOURCES"],tabHTML=tabs.map(t=>`<button class="${detailTab===t?"active":""}" onclick="detailTab='${t}';renderDetail()">${t}</button>`).join(""),body="";
+if(detailTab==="OVERVIEW")body=`<div class="card"><div class="detail-meta">${esc(m.date)} · ${esc(m.competition)} · ${m.venue==="HOME"?"HOME":m.venue==="NEUTRAL"?"NEUTRAL":"AWAY"}</div><div class="detail-score"><div class="detail-team"><strong>VISSEL KOBE</strong><small>${m.venue}</small></div><div class="score">${m.gf} - ${m.ga}</div><div class="detail-team"><strong>${esc(m.opponent)}</strong><small>${m.venue==="HOME"?"AWAY":m.venue==="NEUTRAL"?"NEUTRAL":"HOME"}</small></div></div><div style="text-align:center"><span class="result ${r}">${r}</span></div><div class="two-col" style="margin-top:15px"><div class="card"><div class="card-title">MATCH NOTES</div><p class="muted">${esc(m.note||"メモなし")}</p></div><div class="card"><div class="card-title">DETAIL STATUS</div><div class="mini-list"><div class="mini-row"><span>イベント</span><strong>${d.events.length}</strong></div><div class="mini-row"><span>スタッツ</span><strong>${Object.keys(d.stats).length}</strong></div><div class="mini-row"><span>情報ソース</span><strong>${d.sources.length}</strong></div></div></div></div>`;
+if(detailTab==="TEAM STATS"){
+ let stats=d.stats||{};
+  let periodStats=stats[statsPeriod]||{home:{},away:{}};
+ let home=periodStats.home||{};
+let away=periodStats.away||{};
+
+  const statGroups=[
+  {
+   title:"基本スタッツ",
+   keys:[
+    "possession","xG","shots","shotsOnTarget",
+    "touchesOppBox","bigChances","bigChancesMissed"
+   ]
+  },
+  {
+   title:"シュート",
+   keys:[
+    "offTargetShots","blockedShots","woodwork",
+    "shotsInsideBox","shotsOutsideBox"
+   ]
+  },
+  {
+   title:"xG",
+   keys:[
+    "openPlayXG","setPieceXG","xGOT"
+   ]
+  },
+    {
+   title:"パス",
+   keys:[
+    "passes","passesAttempted",
+    "ownHalfPasses","ownHalfPassesAttempted",
+    "oppositionHalfPasses","oppositionHalfPassesAttempted",
+    "attackingThirdPasses","attackingThirdPassesAttempted",
+    "accurateLongBalls","longBallsAttempted",
+    "accurateCrosses","crossesAttempted",
+    "throwIns"
+   ]
+  },
+  {
+   title:"守備",
+   keys:[
+    "tackles","interceptions","blocks","clearances",
+    "goalkeeperSaves"
+   ]
+  },
+    {
+   title:"デュエル",
+   keys:[
+    "duelsWon","duelsAttempted",
+    "groundDuelsWon","groundDuelsAttempted",
+    "aerialDuelsWon","aerialDuelsAttempted",
+    "successfulDribbles","dribblesAttempted"
+   ]
+  },
+  {
+   title:"規律",
+   keys:[
+    "fouls","offsides","corners","yellowCards","redCards"
+   ]
+  }
+ ];
+
+ body=`
+ <div class="card">
+  <div class="card-title">TEAM STATS</div>
+  <div class="tabs">
+ <button class="${statsPeriod==="all"?"active":""}" onclick="statsPeriod='all';renderDetail()">ALL</button>
+ <button class="${statsPeriod==="firstHalf"?"active":""}" onclick="statsPeriod='firstHalf';renderDetail()">1ST HALF</button>
+ <button class="${statsPeriod==="secondHalf"?"active":""}" onclick="statsPeriod='secondHalf';renderDetail()">2ND HALF</button>
+</div>
+  <div class="notice">各チームのスタッツを入力してください。未入力項目は空欄のままでOKです。</div>
+
+  <div class="form-grid">
+   <div class="field full">
+    <h3>VISSEL KOBE</h3>
+   </div>
+      ${statGroups.map(group=>`
+    <div class="field full">
+     <h3>${group.title}</h3>
+    </div>
+    ${group.keys.map(k=>`
+     <div class="field">
+      <label>${statLabel(k)}</label>
+      <input type="number" id="stat_home_${k}" min="0" oninput="updateAllStatRates('home')"step="${["xG","openPlayXG","setPieceXG","xGOT"].includes(k)?"0.01":"1"}" value="${home[k]??""}">
+            ${statRatePairs.some(([successKey])=>successKey===k)?`
+       <div class="muted" id="rate_home_${k}">—</div>
+      `:""}
+     </div>
+    `).join("")}
+   `).join("")}
+
+   <div class="field full">
+    <h3>${esc(m.opponent)}</h3>
+   </div>
+      ${statGroups.map(group=>`
+    <div class="field full">
+     <h3>${group.title}</h3>
+    </div>
+    ${group.keys.map(k=>`
+     <div class="field">
+      <label>${statLabel(k)}</label>
+      <input type="number" id="stat_away_${k}" min="0" oninput="updateAllStatRates('away')"step="${["xG","openPlayXG","setPieceXG","xGOT"].includes(k)?"0.01":"1"}" value="${away[k]??""}">
+            ${statRatePairs.some(([successKey])=>successKey===k)?`
+       <div class="muted" id="rate_away_${k}">—</div>
+      `:""}
+     </div>
+    `).join("")}
+   `).join("")}
+  </div>
+
+  <div class="form-actions">
+   <button class="btn btn-red" onclick="saveStats()">保存</button>
+  </div>
+ </div>
+ `;
+}
+  if(detailTab==="SHOT MAP")body=`
+ <div class="card">
+  <div class="card-title">SHOT MAP</div>
+
+  <div class="tabs">
+   <button class="${statsPeriod==="all"?"active":""}" onclick="statsPeriod='all';renderDetail()">ALL</button>
+   <button class="${statsPeriod==="firstHalf"?"active":""}" onclick="statsPeriod='firstHalf';renderDetail()">1ST HALF</button>
+   <button class="${statsPeriod==="secondHalf"?"active":""}" onclick="statsPeriod='secondHalf';renderDetail()">2ND HALF</button>
+  </div>
+<div class="tabs" style="margin-top:12px">
+ <button class="${shotTeamFilter==="all"?"active":""}" onclick="shotTeamFilter='all';renderDetail()">ALL TEAMS</button>
+ <button class="${shotTeamFilter==="home"?"active":""}" onclick="shotTeamFilter='home';renderDetail()">VISSEL KOBE</button>
+ <button class="${shotTeamFilter==="away"?"active":""}" onclick="shotTeamFilter='away';renderDetail()">AWAY</button>
+</div>
+  <button class="btn btn-red" onclick="openShotForm()">＋ シュート登録</button>
+
+  <div style="margin-top:15px;position:relative;width:100%;height:300px;background:#287b48;border:3px solid #e5e7eb;overflow:hidden;">
+
+ <!-- タッチライン・ゴールライン -->
+ <div style="position:absolute;inset:8px;border:1.5px solid #e5e7eb;pointer-events:none"></div>
+
+ <!-- ハーフウェーライン -->
+ <div style="position:absolute;left:50%;top:8px;bottom:8px;border-left:1.5px solid #e5e7eb;pointer-events:none"></div>
+
+ <!-- センターサークル -->
+ <div style="position:absolute;left:50%;top:50%;width:90px;height:90px;border:1.5px solid #e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+
+ <!-- センタースポット -->
+ <div style="position:absolute;left:50%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+
+ <!-- 左PA -->
+ <div style="position:absolute;left:8px;top:27.6%;width:15.7%;height:44.8%;border:1.5px solid #e5e7eb;border-left:none;pointer-events:none"></div>
+
+ <!-- 右PA -->
+ <div style="position:absolute;right:8px;top:27.6%;width:15.7%;height:44.8%;border:1.5px solid #e5e7eb;border-right:none;pointer-events:none"></div>
+
+ <!-- 左ゴールエリア -->
+ <div style="position:absolute;left:8px;top:39.8%;width:5.2%;height:20.4%;border:1.5px solid #e5e7eb;border-left:none;pointer-events:none"></div>
+
+ <!-- 右ゴールエリア -->
+ <div style="position:absolute;right:8px;top:39.8%;width:5.2%;height:20.4%;border:1.5px solid #e5e7eb;border-right:none;pointer-events:none"></div>
+
+ <!-- 左PKスポット -->
+ <div style="position:absolute;left:10.5%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+
+ <!-- 右PKスポット -->
+ <div style="position:absolute;right:10.5%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(50%,-50%);pointer-events:none"></div>
+
+ <!-- 左ゴール -->
+ <div style="position:absolute;left:0;top:45.9%;width:8px;height:8.2%;border:3px solid #172b20;border-right:none;pointer-events:none"></div>
+
+ <!-- 右ゴール -->
+ <div style="position:absolute;right:0;top:45.9%;width:8px;height:8.2%;border:3px solid #172b20;border-left:none;pointer-events:none"></div>
+
+ ${d.shots
+ .filter(s=>
+  (statsPeriod==="all"||s.period===statsPeriod)&&
+  (shotTeamFilter==="all"||s.team===shotTeamFilter)
+ )
+ .map(s=>{
+  let marker=
+   s.result==="ゴール"?"⚽":
+   s.result==="枠内"?"●":
+   s.result==="枠外"?"○":
+   s.result==="ブロック"?"■":
+   s.result==="ポスト・バー"?"✕":"○";
+  let markerColor=
+ s.result==="ゴール"?"#ef4444":
+ s.result==="枠内"?"#3b82f6":
+ s.result==="枠外"?"#9ca3af":
+ s.result==="ブロック"?"#f97316":
+ s.result==="ポスト・バー"?"#eab308":"white";
+  return `
+   <div
+    title="${esc(s.minute||"")} ${esc(s.player)}：${esc(s.result)}"
+    onclick="selectShot('${s.id}')"
+    style="
+     position:absolute;
+     left:${s.shotX}%;
+     top:${s.shotY}%;
+     transform:translate(-50%,-50%);
+     color:${markerColor};
+     outline:${String(s.id)===String(selectedShotId)?"3px solid #ffd700":"none"};
+     font-size:${12+Math.min(1,Math.max(0,Number(s.xG||0)))*24}px;
+     font-weight:bold;
+     cursor:pointer;
+     text-shadow:0 1px 3px #000;
+    ">
+    ${marker}
+   </div>
+  `;
+ }).join("")}
+</div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:15px;text-align:center">
+
+ ${["ゴール","枠内","枠外","ブロック","ポスト・バー"].map((result,i)=>{
+  let count=d.shots.filter(s=>
+   (statsPeriod==="all"||s.period===statsPeriod)&&
+   (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+   s.result===result
+  ).length;
+
+  let colors=["#ef4444","#3b82f6","#9ca3af","#f97316","#eab308"];
+
+  return `
+   <div style="background:var(--panel);border-radius:8px;padding:10px 3px">
+    <div style="font-size:22px;font-weight:bold;color:${colors[i]}">${count}</div>
+    <div style="font-size:11px">${result}</div>
+   </div>
+  `;
+ }).join("")}
+
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">
+
+ <div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+  <div class="muted">シュート総数</div>
+  <div style="font-size:24px;font-weight:bold">
+   ${d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   ).length}本
+  </div>
+ </div>
+
+ <div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+  <div class="muted">シュート成功率</div>
+  <div style="font-size:24px;font-weight:bold;color:#ef4444">
+   ${(()=>{
+    let shots=d.shots.filter(s=>
+     (statsPeriod==="all"||s.period===statsPeriod)&&
+     (shotTeamFilter==="all"||s.team===shotTeamFilter)
+    );
+    let goals=shots.filter(s=>s.result==="ゴール").length;
+    return shots.length?(goals/shots.length*100).toFixed(1)+"%":"—";
+   })()}
+  </div>
+ </div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">枠内シュート率</div>
+ <div style="font-size:24px;font-weight:bold;color:#3b82f6">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+   let onTarget=shots.filter(s=>
+    s.result==="ゴール"||s.result==="枠内"
+   ).length;
+   return shots.length?(onTarget/shots.length*100).toFixed(1)+"%":"—";
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">平均xG</div>
+ <div style="font-size:24px;font-weight:bold;color:#22c55e">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+   if(!shots.length)return "—";
+
+   let totalXG=shots.reduce((sum,s)=>sum+Number(s.xG||0),0);
+   return (totalXG/shots.length).toFixed(3);
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">合計xG</div>
+ <div style="font-size:24px;font-weight:bold;color:#a78bfa">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+
+   let totalXG=shots.reduce((sum,s)=>sum+Number(s.xG||0),0);
+   return shots.length?totalXG.toFixed(2):"—";
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">xG差</div>
+ <div style="font-size:24px;font-weight:bold;color:#f59e0b">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+
+   if(!shots.length)return "—";
+
+   let goals=shots.filter(s=>s.result==="ゴール").length;
+   let totalXG=shots.reduce((sum,s)=>sum+Number(s.xG||0),0);
+   let difference=goals-totalXG;
+
+   return (difference>0?"+":"")+difference.toFixed(2);
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">平均xGOT</div>
+ <div style="font-size:24px;font-weight:bold;color:#06b6d4">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+    s.xGOT!=null
+   );
+
+   if(!shots.length)return "—";
+
+   let total=shots.reduce((sum,s)=>sum+Number(s.xGOT),0);
+   return (total/shots.length).toFixed(3);
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">平均xG − 平均xGOT</div>
+ <div style="font-size:24px;font-weight:bold;color:#a78bfa">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+    s.xG!=null&&s.xGOT!=null
+   );
+
+   if(!shots.length)return "—";
+
+   let avgXG=shots.reduce((sum,s)=>sum+Number(s.xG),0)/shots.length;
+   let avgXGOT=shots.reduce((sum,s)=>sum+Number(s.xGOT),0)/shots.length;
+
+   return (avgXG-avgXGOT).toFixed(3);
+  })()}
+ </div>
+ <div class="muted" style="font-size:10px;margin-top:4px">
+ シュートの枠内期待値との差
+</div>
+</div>
+<div style="background:var(--panel);padding:12px;border-radius:8px;text-align:center">
+ <div class="muted">合計xGOT</div>
+ <div style="font-size:24px;font-weight:bold;color:#06b6d4">
+  ${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+    s.xGOT!=null
+   );
+
+   return shots.reduce((sum,s)=>sum+Number(s.xGOT),0).toFixed(3);
+  })()}
+ </div>
+</div>
+<div style="background:var(--panel);padding:14px;border-radius:8px;margin-top:12px">
+ <div style="font-weight:bold;margin-bottom:12px">xG / xGOT 比較</div>
+ <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+  <span class="muted">平均xG</span>
+  <strong>${(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+   return shots.length?(shots.reduce((sum,s)=>sum+Number(s.xG||0),0)/shots.length).toFixed(3):"—";
+  })()}</strong>
+ </div>
+ <div style="height:10px;background:var(--line);border-radius:10px;overflow:hidden">
+  <div style="height:100%;width:${Math.min(100,Math.max(0,(()=>{
+   let shots=d.shots.filter(s=>
+    (statsPeriod==="all"||s.period===statsPeriod)&&
+    (shotTeamFilter==="all"||s.team===shotTeamFilter)
+   );
+   if(!shots.length)return 0;
+   return shots.reduce((sum,s)=>sum+Number(s.xG||0),0)/shots.length*100;
+  })()))}%;background:#22c55e;border-radius:10px"></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;margin:12px 0 6px">
+ <span class="muted">平均xGOT</span>
+ <strong>${(()=>{
+  let shots=d.shots.filter(s=>
+   (statsPeriod==="all"||s.period===statsPeriod)&&
+   (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+   s.xGOT!=null
+  );
+  return shots.length?(shots.reduce((sum,s)=>sum+Number(s.xGOT),0)/shots.length).toFixed(3):"—";
+ })()}</strong>
+</div>
+<div style="height:10px;background:var(--line);border-radius:10px;overflow:hidden">
+ <div style="height:100%;width:${Math.min(100,Math.max(0,(()=>{
+  let shots=d.shots.filter(s=>
+   (statsPeriod==="all"||s.period===statsPeriod)&&
+   (shotTeamFilter==="all"||s.team===shotTeamFilter)&&
+   s.xGOT!=null
+  );
+  if(!shots.length)return 0;
+  return shots.reduce((sum,s)=>sum+Number(s.xGOT),0)/shots.length*100;
+ })()))}%;background:#06b6d4;border-radius:10px"></div>
+</div>
+</div>
+</div>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+    <div class="muted" style="text-align:center;margin-top:10px">
+   表示中のシュート：
+   ${d.shots.filter(s=>
+ (statsPeriod==="all"||s.period===statsPeriod)&&
+ (shotTeamFilter==="all"||s.team===shotTeamFilter)
+).length}本
+  </div>
+   <span style="color:#ef4444">● ゴール</span>
+<span style="color:#3b82f6">● 枠内</span>
+<span style="color:#9ca3af">○ 枠外</span>
+<span style="color:#f97316">■ ブロック</span>
+<span style="color:#eab308">✕ ポスト・バー</span>
+<span style="font-size:12px;color:var(--muted)">
+ ● マーカーサイズ＝xG（大きいほど高い）
+</span>
+  </div>
+  ${d.shots.filter(s=>
+ (statsPeriod==="all"||s.period===statsPeriod)&&
+ (shotTeamFilter==="all"||s.team===shotTeamFilter)
+).length===0?`
+ <div class="empty">シュートデータはまだありません</div>
+`:`
+ ${(()=>{
+  let s=d.shots.find(x=>
+ String(x.id)===String(selectedShotId)&&
+ (statsPeriod==="all"||x.period===statsPeriod)&&
+ (shotTeamFilter==="all"||x.team===shotTeamFilter)
+ );
+   
+  if(!s)return `<div class="notice">ピッチ上のシュートマーカーを選択してください。</div>`;
+
+  return `
+   <div class="card" style="margin-top:15px">
+    <div class="card-title">SHOT DETAILS</div>
+    <button class="btn btn-small" onclick="selectedShotId=null;renderDetail()">選択解除</button>
+    <button class="btn btn-small" style="color:#ef4444" onclick="deleteShot('${s.id}')">シュートを削除</button>
+    <div class="mini-list">
+     <div class="mini-row"><span>時間</span><strong>${esc(s.minute||"未入力")}</strong></div>
+     <div class="mini-row">
+ <span>時間帯</span>
+ <strong>${s.period==="firstHalf"?"前半":"後半"}</strong>
+</div>
+     <div class="mini-row"><span>選手</span><strong>${esc(s.player)}（${s.team==="home"?"VISSEL KOBE":esc(m.opponent)}）</strong></div>
+     <div class="mini-row"><span>シュートタイプ</span><strong>${esc(s.type)}</strong></div>
+     <div class="mini-row">
+ <span>シュート位置</span>
+ <strong>X：${Number(s.shotX).toFixed(1)}% / Y：${Number(s.shotY).toFixed(1)}%</strong>
+</div>
+     <div class="mini-row"><span>状況</span><strong>${esc(s.situation)}</strong></div>
+     <div class="mini-row"><span>結果</span><strong>${esc(s.result)}</strong></div>
+     <div class="mini-row">
+ <span>xG</span>
+ <strong style="color:#22c55e">${Number(s.xG).toFixed(2)}</strong>
+</div>
+     <div class="mini-row">
+ <span>xGOT</span>
+ <strong style="color:#06b6d4">${s.xGOT==null?"未記録":Number(s.xGOT).toFixed(2)}</strong>
+</div>${s.result!=="ブロック"&&s.goalX!=null&&s.goalY!=null?`
+ <div style="margin-top:18px">
+ <div class="card-title">GOAL LOCATION</div>
+
+ <div style="position:relative;width:100%;max-width:240px;height:110px;background:#ddd;border:1px solid #aaa;overflow:hidden;margin:auto">
+
+  <!-- ゴール枠 -->
+  <div style="position:absolute;left:8%;top:10%;width:84%;height:80%;border:4px solid #26352c;pointer-events:none"></div>
+
+  <!-- 到達位置マーカー -->
+  <div style="position:absolute;left:${s.goalX}%;top:${s.goalY}%;width:14px;height:14px;background:#dc2626;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%)"></div>
+
+ </div>
+</div>
+`:""}</div>
+    </div>
+   </div>
+  `;
+ })()}
+`}
+ </div>
+`;
+if(detailTab==="TIMELINE")body=`<div class="card"><div class="card-title">MATCH TIMELINE</div><button class="btn btn-red" onclick="openEventForm()">＋ イベント追加</button><div style="margin-top:15px">${d.events.length?[...d.events].sort((a,b)=>a.minute-b.minute).map(e=>`<div class="event"><div class="event-time">${esc(e.minute)}'</div><div class="event-type">${esc(e.type)}</div><div>${esc(e.description)}<button class="btn btn-small" style="float:right" onclick="deleteEvent('${e.id}')">削除</button></div></div>`).join(""):`<div class="empty">イベント未登録</div>`}</div></div>`;
+if(detailTab==="TACTICS")body=`<div class="card"><div class="card-title">TACTICAL NOTES</div><div class="form-grid"><div class="field"><label>開始フォーメーション</label><input id="tFormation" value="${esc(d.tactics.formation||"")}"></div><div class="field"><label>相手フォーメーション</label><input id="tOpponentFormation" value="${esc(d.tactics.opponentFormation||"")}"></div><div class="field full"><label>試合前の狙い</label><textarea id="tPlan">${esc(d.tactics.plan||"")}</textarea></div><div class="field full"><label>攻撃・ビルドアップ</label><textarea id="tAttack">${esc(d.tactics.attack||"")}</textarea></div><div class="field full"><label>守備・プレス</label><textarea id="tDefense">${esc(d.tactics.defense||"")}</textarea></div><div class="field full"><label>試合中の変更</label><textarea id="tChanges">${esc(d.tactics.changes||"")}</textarea></div></div><div class="form-actions"><button class="btn btn-red" onclick="saveTactics()">保存</button></div></div>`;
+if(detailTab==="REVIEW")body=`<div class="card"><div class="card-title">MATCH REVIEW</div><div class="field"><label>振り返り・分析</label><textarea id="reviewText" style="min-height:220px">${esc(d.review||"")}</textarea></div><div class="form-actions"><button class="btn btn-red" onclick="saveReview()">保存</button></div></div>`;
+if(detailTab==="DATA SOURCES")body=`<div class="card"><div class="card-title">DATA SOURCES</div><button class="btn btn-red" onclick="openSourceForm()">＋ ソース追加</button><div class="mini-list" style="margin-top:15px">${d.sources.length?d.sources.map(s=>`<div class="mini-row" style="display:block"><strong>${esc(s.name)}</strong><div class="muted">${esc(s.type)} · ${esc(s.note||"")}</div>${s.url?`<a href="${esc(s.url)}" target="_blank" style="color:#e64a5e">リンクを開く ↗</a>`:""}<button class="btn btn-small" style="float:right" onclick="deleteSource('${s.id}')">削除</button></div>`).join(""):`<div class="empty">ソース未登録</div>`}</div></div>`;
+document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">MATCH DETAIL</div><h2>${esc(m.opponent)}戦</h2><p>${esc(m.date)} · ${esc(m.competition)}</p></div><div><button class="btn" onclick="editMatch('${m.id}')">基本情報編集</button><button class="btn" onclick="setPage('MATCH CENTER')">← 一覧</button></div></div><div class="tabs">${tabHTML}</div>${body}`;
+if(detailTab==="TEAM STATS"){
+ updateAllStatRates("home");
+ updateAllStatRates("away");
+}
+}
+function statLabel(k){
+ return({
+  possession:"ボール支配率 (%)",
+  xG:"ゴール期待値 (xG)",
+  shots:"シュート数",
+  shotsOnTarget:"枠内シュート",
+  offTargetShots:"枠外シュート",
+  blockedShots:"ブロックされたシュート",
+  woodwork:"ポスト・バー直撃",
+  shotsInsideBox:"ペナルティエリア内シュート",
+  shotsOutsideBox:"ペナルティエリア外シュート",
+  touchesOppBox:"相手PA内タッチ",
+  bigChances:"ビッグチャンス",
+  bigChancesMissed:"ビッグチャンス逸",
+  openPlayXG:"オープンプレー xG",
+  setPieceXG:"セットプレー xG",
+  xGOT:"枠内シュートのゴール期待値 (xGOT)",
+  passes:"パス成功数",
+  passAccuracy:"パス成功率 (%)",
+  ownHalfPasses:"自陣パス成功数",
+  ownHalfPassAccuracy:"自陣パス成功率 (%)",
+  oppositionHalfPasses:"敵陣パス成功数",
+  oppositionHalfPassAccuracy:"敵陣パス成功率 (%)",
+  attackingThirdPasses:"アタッキングサードのパス成功数",
+  attackingThirdPassAccuracy:"アタッキングサードのパス成功率 (%)",
+  accurateLongBalls:"ロングボール成功数",
+  longBallAccuracy:"ロングボール成功率 (%)",
+  accurateCrosses:"クロス成功数",
+  crossAccuracy:"クロス成功率 (%)",
+  passesAttempted:"パス試行数",
+ownHalfPassesAttempted:"自陣パス試行数",
+oppositionHalfPassesAttempted:"敵陣パス試行数",
+attackingThirdPassesAttempted:"アタッキングサードのパス試行数",
+longBallsAttempted:"ロングボール試行数",
+crossesAttempted:"クロス試行数",
+  throwIns:"スローイン",
+  tackles:"タックル",
+  interceptions:"インターセプト",
+  blocks:"ブロック",
+  clearances:"クリア",
+  goalkeeperSaves:"GKセーブ",
+  duelsWon:"デュエル勝利数",
+  duelsWonPct:"デュエル勝率 (%)",
+  groundDuelsWon:"地上デュエル勝利数",
+  groundDuelsWonPct:"地上デュエル勝率 (%)",
+  aerialDuelsWon:"空中戦勝利数",
+  aerialDuelsWonPct:"空中戦勝率 (%)",
+  successfulDribbles:"ドリブル成功数",
+  duelsAttempted:"デュエル試行数",
+groundDuelsAttempted:"地上デュエル試行数",
+aerialDuelsAttempted:"空中デュエル試行数",
+dribblesAttempted:"ドリブル試行数",
+  dribblesSuccessPct:"ドリブル成功率 (%)",
+  corners:"コーナーキック",
+  fouls:"ファウル",
+  offsides:"オフサイド",
+  yellowCards:"イエローカード",
+  redCards:"レッドカード"
+ })[k]||k;
+}
+  function statRateLabel(k){
+ const labels={
+  passes:"パス成功率",
+  ownHalfPasses:"自陣パス成功率",
+  oppositionHalfPasses:"敵陣パス成功率",
+  attackingThirdPasses:"アタッキングサードのパス成功率",
+  accurateLongBalls:"ロングボール成功率",
+  accurateCrosses:"クロス成功率",
+  duelsWon:"デュエル勝率",
+  groundDuelsWon:"地上デュエル勝率",
+  aerialDuelsWon:"空中戦勝率",
+  successfulDribbles:"ドリブル成功率"
+ };
+ return labels[k]||"成功率";
+}
+function updateStatRate(team,successKey,attemptKey){
+ let successEl=document.getElementById("stat_"+team+"_"+successKey);
+ let attemptEl=document.getElementById("stat_"+team+"_"+attemptKey);
+ let output=document.getElementById("rate_"+team+"_"+successKey);
+
+ if(!successEl||!attemptEl||!output)return;
+
+ let success=Number(successEl.value);
+ let attempt=Number(attemptEl.value);
+
+  output.textContent=
+  attempt>0
+   ?statRateLabel(successKey)+"："+(success/attempt*100).toFixed(2)+"%"
+   :statRateLabel(successKey)+"：—";
+}
+  const statRatePairs=[
+ ["passes","passesAttempted"],
+ ["ownHalfPasses","ownHalfPassesAttempted"],
+ ["oppositionHalfPasses","oppositionHalfPassesAttempted"],
+ ["attackingThirdPasses","attackingThirdPassesAttempted"],
+ ["accurateLongBalls","longBallsAttempted"],
+ ["accurateCrosses","crossesAttempted"],
+ ["duelsWon","duelsAttempted"],
+ ["groundDuelsWon","groundDuelsAttempted"],
+ ["aerialDuelsWon","aerialDuelsAttempted"],
+ ["successfulDribbles","dribblesAttempted"]
+];
+
+function updateAllStatRates(team){
+ statRatePairs.forEach(([successKey,attemptKey])=>{
+  updateStatRate(team,successKey,attemptKey);
+ });
+}
+function saveStats(){
+ let m=getMatch(detailId);
+
+  const keys=[
+  "possession","xG","shots","shotsOnTarget",
+  "touchesOppBox","bigChances","bigChancesMissed",
+  "offTargetShots","blockedShots","woodwork",
+  "shotsInsideBox","shotsOutsideBox",
+  "openPlayXG","setPieceXG","xGOT",
+
+  // パス
+  "passes","passesAttempted",
+  "ownHalfPasses","ownHalfPassesAttempted",
+  "oppositionHalfPasses","oppositionHalfPassesAttempted",
+  "attackingThirdPasses","attackingThirdPassesAttempted",
+  "accurateLongBalls","longBallsAttempted",
+  "accurateCrosses","crossesAttempted","throwIns",
+
+  // 守備
+  "tackles","interceptions","blocks","clearances",
+  "goalkeeperSaves",
+
+  // デュエル
+  "duelsWon","duelsAttempted",
+  "groundDuelsWon","groundDuelsAttempted",
+  "aerialDuelsWon","aerialDuelsAttempted",
+  "successfulDribbles","dribblesAttempted",
+
+  // 規律
+  "fouls","offsides","corners","yellowCards","redCards"
+ ];
+
+ let oldStats=m.detail.stats||{};
+
+let stats={
+ all:oldStats.all||{
+  home:oldStats.home||(
+   oldStats.home===undefined&&oldStats.away===undefined
+    ?oldStats:{}
+  ),
+  away:oldStats.away||{}
+ },
+ firstHalf:oldStats.firstHalf||{
+  home:{},
+  away:{}
+ },
+ secondHalf:oldStats.secondHalf||{
+  home:{},
+  away:{}
+ }
+};
+
+ ["home","away"].forEach(team=>{
+  keys.forEach(k=>{
+   let el=document.getElementById("stat_"+team+"_"+k);
+   let v=el.value;
+
+   if(v===""){
+ delete stats[statsPeriod][team][k];
+}else{
+ stats[statsPeriod][team][k]=
+ ["xG","openPlayXG","setPieceXG","xGOT"].includes(k)
+  ?Number(Number(v).toFixed(2))
+  :Number(v);
+}
+  });
+ });
+
+ m.detail.stats=stats;
+
+ saveState();
+ renderDetail();
+ showToast("スタッツ保存");
+}
+function selectShot(id){
+ selectedShotId=id;
+ renderDetail();
+}
+function selectShotPosition(event){
+ let pitch=document.getElementById("shotPitch");
+ let rect=pitch.getBoundingClientRect();
+
+ let x=(event.clientX-rect.left)/rect.width*100;
+ let y=(event.clientY-rect.top)/rect.height*100;
+
+ x=Math.max(0,Math.min(100,x));
+ y=Math.max(0,Math.min(100,y));
+
+ document.getElementById("shotX").value=x.toFixed(2);
+ document.getElementById("shotY").value=y.toFixed(2);
+
+ let marker=document.getElementById("shotPositionMarker");
+ marker.style.display="block";
+ marker.style.left=x+"%";
+ marker.style.top=y+"%";
+}
+function updateGoalLocationVisibility(){
+ let result=document.getElementById("shotResult").value;
+ let field=document.getElementById("goalLocationField");
+
+ if(!field)return;
+
+ field.style.display=
+  result==="ブロック"?"none":"block";
+}
+function selectGoalPosition(event){
+ let goal=document.getElementById("shotGoal");
+ let rect=goal.getBoundingClientRect();
+
+ let x=(event.clientX-rect.left)/rect.width*100;
+ let y=(event.clientY-rect.top)/rect.height*100;
+
+ x=Math.max(0,Math.min(100,x));
+ y=Math.max(0,Math.min(100,y));
+
+ document.getElementById("goalX").value=x.toFixed(2);
+ document.getElementById("goalY").value=y.toFixed(2);
+
+ let marker=document.getElementById("shotGoalMarker");
+ marker.style.display="block";
+ marker.style.left=x+"%";
+ marker.style.top=y+"%";
+}
+function openShotForm(){
+ let m=getMatch(detailId);
+ if(!m)return;
+
+ let players=state.players.filter(p=>
+  p.status!=="退団"||p.statusSeason===state.activeSeason
+ );
+
+ document.getElementById("modal").innerHTML=`
+  <h3>シュート登録</h3>
+  <div class="form-grid">
+   <div class="field">
+    <label>チーム</label>
+    <select id="shotTeam">
+     <option value="home">VISSEL KOBE</option>
+     <option value="away">${esc(m.opponent)}</option>
+    </select>
+   </div>
+ <div class="field">
+ <label>シュート時間</label>
+ <input type="text" id="shotMinute"
+  placeholder="例：38 / 45+2 / 90+2"
+  oninput="updateShotPeriod()">
+</div>
+   <div class="field">
+    <label>選手名</label>
+    <select id="shotPlayer">
+     <option value="">選手を選択</option>
+     ${players.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("")}
+    </select>
+   </div>
+ <div class="field">
+ <label>時間帯（自動判定）</label>
+ <input type="text" id="shotPeriodDisplay" value="前半" readonly>
+ <input type="hidden" id="shotPeriod" value="firstHalf">
+</div>
+   <div class="field">
+    <label>シュート種類</label>
+    <select id="shotType">
+ <option>右足</option>
+ <option>左足</option>
+ <option>ヘディング</option>
+</select>
+   </div>
+   <div class="field">
+    <label>状況</label>
+    <select id="shotSituation">
+ <option>通常プレー</option>
+ <option>カウンター</option>
+ <option>コーナーキック</option>
+ <option>フリーキック</option>
+ <option>PK</option>
+ <option>その他のセットプレー</option>
+</select>
+   </div>
+<div class="field">
+ <label>結果</label>
+ <select id="shotResult" onchange="updateGoalLocationVisibility()">
+  <option>ゴール</option>
+  <option>枠内</option>
+  <option>枠外</option>
+  <option>ブロック</option>
+  <option>ポスト・バー</option>
+ </select>
+</div>
+<div class="field">
+ <label>シュート位置（ピッチをタップ）</label>
+ <div id="shotPitch"
+  onclick="selectShotPosition(event)"
+  style="position:relative;width:100%;max-width:420px;height:220px;background:#287b48;border:3px solid #e5e7eb;overflow:hidden;">
+
+  <!-- 外枠 -->
+  <div style="position:absolute;inset:8px;border:1.5px solid #e5e7eb;pointer-events:none"></div>
+
+  <!-- ハーフウェーライン -->
+  <div style="position:absolute;left:50%;top:8px;bottom:8px;border-left:1.5px solid #e5e7eb;pointer-events:none"></div>
+
+  <!-- センターサークル -->
+  <div style="position:absolute;left:50%;top:50%;width:90px;height:90px;border:1.5px solid #e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+
+  <!-- センタースポット -->
+  <div style="position:absolute;left:50%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+
+  <!-- 左PA -->
+  <div style="position:absolute;left:8px;top:27.6%;width:15.7%;height:44.8%;border:1.5px solid #e5e7eb;border-left:none;pointer-events:none"></div>
+
+  <!-- 右PA -->
+  <div style="position:absolute;right:8px;top:27.6%;width:15.7%;height:44.8%;border:1.5px solid #e5e7eb;border-right:none;pointer-events:none"></div>
+
+  <!-- 左ゴールエリア -->
+  <div style="position:absolute;left:8px;top:39.8%;width:5.2%;height:20.4%;border:1.5px solid #e5e7eb;border-left:none;pointer-events:none"></div>
+
+  <!-- 右ゴールエリア -->
+  <div style="position:absolute;right:8px;top:39.8%;width:5.2%;height:20.4%;border:1.5px solid #e5e7eb;border-right:none;pointer-events:none"></div>
+
+  <!-- PKスポット -->
+  <div style="position:absolute;left:10.5%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none"></div>
+  <div style="position:absolute;right:10.5%;top:50%;width:5px;height:5px;background:#e5e7eb;border-radius:50%;transform:translate(50%,-50%);pointer-events:none"></div>
+
+  <!-- 左ゴール -->
+  <div style="position:absolute;left:0;top:45.9%;width:8px;height:8.2%;border:3px solid #172b20;border-right:none;pointer-events:none"></div>
+
+  <!-- 右ゴール -->
+  <div style="position:absolute;right:0;top:45.9%;width:8px;height:8.2%;border:3px solid #172b20;border-left:none;pointer-events:none"></div>
+
+  <!-- シュート位置マーカー -->
+  <div id="shotPositionMarker"
+   style="display:none;position:absolute;width:12px;height:12px;border:2px solid white;background:#dc2626;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;"></div>
+
+ </div>
+ <input type="hidden" id="shotX">
+ <input type="hidden" id="shotY">
+</div>
+
+<div class="field" id="goalLocationField">
+ <label>ゴール内の到達位置（ゴール図をタップ）</label>
+
+ <div id="shotGoal"
+  onclick="selectGoalPosition(event)"
+  style="position:relative;width:100%;max-width:240px;height:110px;background:#ddd;border:1px solid #aaa;overflow:hidden;margin:auto;">
+
+  <!-- ゴール枠 -->
+  <div style="position:absolute;left:8%;top:10%;width:84%;height:80%;border:4px solid #26352c;pointer-events:none;"></div>
+
+  <!-- 到達位置マーカー -->
+  <div id="shotGoalMarker"
+   style="display:none;position:absolute;width:14px;height:14px;background:#dc2626;border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;">
+  </div>
+
+ </div>
+</div>
+ <input type="hidden" id="goalX">
+ <input type="hidden" id="goalY">
+   <div class="field">
+    <label>xG</label>
+    <input type="number" id="shotXG" min="0" max="1" step="0.01">
+   </div>
+   <div class="field">
+    <label>xGOT</label>
+    <input type="number" id="shotXGOT" min="0" step="0.01">
+   </div>
+  </div>
+  <div class="form-actions">
+   <button class="btn" onclick="closeModal()">キャンセル</button>
+   <button class="btn btn-red" onclick="saveShot()">登録</button>
+  </div>
+ `;
+ openModal();
+}
+function updateShotPeriod(){
+ let input=document.getElementById("shotMinute");
+ let period=document.getElementById("shotPeriod");
+ let display=document.getElementById("shotPeriodDisplay");
+
+ if(!input||!period||!display)return;
+
+ let minute=input.value.trim();
+
+period.value="";
+display.value="時間を入力してください";
+
+let match=minute.match(/^(\d+)(?:\+(\d+))?$/);
+
+ if(!match){
+  display.value="時間を入力してください";
+  return;
+ }
+
+ let base=Number(match[1]);
+ let added=match[2];
+
+ if(added!==undefined){
+  if(base===45){
+   period.value="firstHalf";
+   display.value="前半";
+  }else if(base===90){
+   period.value="secondHalf";
+   display.value="後半";
+  }else{
+   display.value="時間を確認してください";
+  }
+ }else if(base>=1&&base<=45){
+  period.value="firstHalf";
+  display.value="前半";
+ }else if(base>=46&&base<=90){
+  period.value="secondHalf";
+  display.value="後半";
+ }else if(base>90){
+  input.value="90+"+(base-90);
+  period.value="secondHalf";
+  display.value="後半";
+ }else{
+  display.value="時間を確認してください";
+ }
+}
+function saveShot(){
+ let m=getMatch(detailId);
+ if(!m)return;
+
+ let player=document.getElementById("shotPlayer").value;
+ let xG=document.getElementById("shotXG").value;
+ let xGOT=document.getElementById("shotXGOT").value;
+
+ if(!player){
+  showToast("選手を選択してください");
+  return;
+ }
+ if(
+ document.getElementById("shotX").value===""||
+ document.getElementById("shotY").value===""
+){
+ showToast("ピッチ上のシュート位置を選択してください");
+ return;
+}
+  let shotMinute=document.getElementById("shotMinute").value.trim();
+let shotPeriod=document.getElementById("shotPeriod").value;
+
+if(!shotMinute||!shotPeriod){
+ showToast("シュート時間を正しく入力してください");
+ return;
+}
+let shotResult=document.getElementById("shotResult").value;
+
+if(
+ shotResult!=="ブロック"&&
+ (
+  document.getElementById("goalX").value===""||
+  document.getElementById("goalY").value===""
+ )
+){
+ showToast("ゴール図でボールの到達位置を選択してください");
+ return;
+}
+ if(xG===""||Number(xG)<0||Number(xG)>1){
+  showToast("xGは0〜1で入力してください");
+  return;
+ }
+
+ if(xGOT!==""&&Number(xGOT)<0){
+  showToast("xGOTは0以上で入力してください");
+  return;
+ }
+
+ m.detail.shots=m.detail.shots||[];
+
+ m.detail.shots.push({
+  id:Date.now(),
+   period:shotPeriod,
+minute:shotMinute,
+  team:document.getElementById("shotTeam").value,
+  player:player,
+  type:document.getElementById("shotType").value,
+  situation:document.getElementById("shotSituation").value,
+  result:document.getElementById("shotResult").value,
+  shotX:Number(document.getElementById("shotX").value),
+  shotY:Number(document.getElementById("shotY").value),
+  goalX:document.getElementById("goalX").value===""
+ ?null:Number(document.getElementById("goalX").value),
+goalY:document.getElementById("goalY").value===""
+ ?null:Number(document.getElementById("goalY").value), 
+  xG:Number(Number(xG).toFixed(2)),
+  xGOT:xGOT===""?null:Number(Number(xGOT).toFixed(2))
+ });
+
+ saveState();
+ closeModal();
+ renderDetail();
+ showToast("シュートを登録しました");
+}
+function openEventForm(){document.getElementById("modal").innerHTML=`<h3>試合イベント追加</h3><div class="form-grid"><div class="field"><label>時間（分）</label><input id="eMinute" type="number" min="0" max="130"></div><div class="field"><label>種類</label><select id="eType"><option>ゴール</option><option>失点</option><option>交代</option><option>イエローカード</option><option>レッドカード</option><option>VAR</option><option>PK</option><option>チャンス</option><option>その他</option></select></div><div class="field full"><label>詳細</label><input id="eDescription"></div></div><div class="modal-actions"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-red" onclick="saveEvent()">追加</button></div>`;openModal()}
+function saveEvent(){let min=eMinute.value,desc=eDescription.value.trim();if(min===""||!desc){showToast("時間と詳細を入力");return}getMatch(detailId).detail.events.push({id:"e_"+Date.now(),minute:+min,type:eType.value,description:desc});saveState();closeModal();renderDetail()}
+function deleteEvent(id){let m=getMatch(detailId);if(confirm("イベント削除?")){m.detail.events=m.detail.events.filter(e=>e.id!==id);saveState();renderDetail()}}
+function deleteShot(id){
+ let m=getMatch(detailId);
+ if(!m)return;
+
+ if(confirm("このシュートデータを削除しますか？")){
+  m.detail.shots=m.detail.shots.filter(s=>String(s.id)!==String(id));
+  selectedShotId=null;
+  saveState();
+  renderDetail();
+  showToast("シュートデータを削除しました");
+ }
+}
+function saveTactics(){getMatch(detailId).detail.tactics={formation:tFormation.value,opponentFormation:tOpponentFormation.value,plan:tPlan.value,attack:tAttack.value,defense:tDefense.value,changes:tChanges.value};saveState();renderDetail();showToast("戦術保存")}
+function saveReview(){getMatch(detailId).detail.review=reviewText.value;saveState();renderDetail();showToast("振り返り保存")}
+function openSourceForm(){document.getElementById("modal").innerHTML=`<h3>情報源登録</h3><div class="form-grid"><div class="field"><label>名称</label><input id="sName"></div><div class="field"><label>種類</label><select id="sType"><option>公式</option><option>記事</option><option>動画</option><option>SNS</option><option>観察</option><option>その他</option></select></div><div class="field full"><label>URL</label><input id="sUrl"></div><div class="field full"><label>メモ</label><textarea id="sNote"></textarea></div></div><div class="modal-actions"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-red" onclick="saveSource()">保存</button></div>`;openModal()}
+function saveSource(){if(!sName.value.trim()){showToast("名称を入力");return}getMatch(detailId).detail.sources.push({id:"s_"+Date.now(),name:sName.value.trim(),type:sType.value,url:sUrl.value,note:sNote.value});saveState();closeModal();renderDetail()}
+function deleteSource(id){let m=getMatch(detailId);if(confirm("削除しますか？")){m.detail.sources=m.detail.sources.filter(s=>s.id!==id);saveState();renderDetail()}}
+
+/* TEAM ANALYSIS v0.7 */
+  const teamTabs=["OVERVIEW","PERFORMANCE","ATTACK","DEFENSE","TACTICAL","TRENDS"];
+function setTeamTab(t){teamTab=t;renderTeamAnalysis()}
+function sortedSeasonMatches(){return [...seasonMatches()].sort((a,b)=>(a.date||"").localeCompare(b.date||""))}
+function resultOf(m){return m.gf>m.ga?"WIN":m.gf===m.ga?"DRAW":"LOSS"}
+function recordLabel(s){return`${s.w}勝 ${s.d}分 ${s.l}敗`}
+function average(n,d){return d?(n/d).toFixed(2):"—"}
+function percent(n,d){return d?Math.round(n/d*100)+"%":"—"}
+function chartBars(data,max=null){let mx=max||Math.max(1,...data.map(x=>x.v));return`<div class="chart">${data.map(x=>`<div class="chart-row"><span>${esc(x.label)}</span><div class="chart-bar-bg"><div class="chart-bar" style="width:${Math.max(0,Math.min(100,x.v/mx*100))}%"></div></div><strong>${x.v}</strong></div>`).join("")}</div>`}
+function teamTabButtons(){return teamTabs.map(t=>`<button class="${teamTab===t?"active":""}" onclick="setTeamTab('${t}')">${t}</button>`).join("")}
+function teamMetric(label,value,sub=""){return`<div class="card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div><div class="stat-sub">${sub}</div></div>`}
+function venueStats(ms,venue){return stats(ms.filter(m=>m.venue===venue))}
+function resultChart(s){return chartBars([{label:"勝利",v:s.w},{label:"引分",v:s.d},{label:"敗戦",v:s.l}],Math.max(1,s.p))}
+function teamMonthStats(ms){let map={};ms.forEach(m=>{let k=(m.date||"").slice(0,7)||"日付不明";map[k]=map[k]||[];map[k].push(m)});return Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0])).map(([month,matches])=>({month,s:stats(matches)}))}
+function validEventMinute(e){
+ if(e.minute===""||e.minute===null||e.minute===undefined)return false;
+
+ let minute=Number(e.minute);
+
+ return Number.isFinite(minute)&&minute>=0;
+}
+  function teamEventData(ms,type){
+ let ev=[];
+
+ ms.forEach(m=>{
+  (m.detail?.events||[]).forEach(e=>{
+   let t=e.type||"";
+   let isTarget=
+    (type==="GOAL"&&(t==="ゴール"||t==="得点"))||
+    (type==="CONCEDE"&&(t==="失点"||t==="相手ゴール"));
+
+   if(!isTarget||!validEventMinute(e))return;
+
+   ev.push({
+    minute:Number(e.minute),
+    match:m,
+    event:e
+   });
+  });
+ });
+
+ return ev;
+}
+function goalPeriodData(ms,type){let events=teamEventData(ms,type),buckets=[0,0,0,0,0,0];events.forEach(e=>{let min=e.minute,idx=min<=15?0:min<=30?1:min<=45?2:min<=60?3:min<=75?4:5;buckets[idx]++});return{events,buckets,labels:["1–15","16–30","31–45+","46–60","61–75","76–90+"]}}
+function cleanSheetCount(ms){
+ return ms.filter(m=>
+  m.ga!==""&&
+  m.ga!==null&&
+  m.ga!==undefined&&
+  Number.isFinite(Number(m.ga))&&
+  Number(m.ga)===0
+ ).length;
+}
+function formationStats(ms){
+ let map={};
+
+ ms.forEach(m=>{
+  let raw=m.detail?.tactics?.formation;
+  let f=typeof raw==="string"?raw.trim():"";
+
+  if(!f)return;
+
+  map[f]=map[f]||[];
+  map[f].push(m);
+ });
+
+ return Object.entries(map)
+  .map(([formation,matches])=>({
+   formation,
+   matches,
+   s:stats(matches)
+  }))
+  .sort((a,b)=>b.matches.length-a.matches.length);
+}
+function firstGoalData(ms){
+ let count={
+  scored:0,
+  conceded:0,
+  unknown:0,
+  scoredW:0,
+  scoredD:0,
+  scoredL:0,
+  concededW:0,
+  concededD:0,
+  concededL:0
+ };
+
+ ms.forEach(m=>{
+  let events=(m.detail?.events||[])
+   .filter(e=>
+    ["ゴール","得点","失点","相手ゴール"].includes(e.type)&&
+    validEventMinute(e)
+   )
+   .sort((a,b)=>Number(a.minute)-Number(b.minute));
+
+  let first=events[0];
+
+  if(!first){
+   count.unknown++;
+   return;
+  }
+
+  let ours=["ゴール","得点"].includes(first.type);
+  let r=resultOf(m);
+  let suffix={WIN:"W",DRAW:"D",LOSS:"L"}[r];
+
+  if(ours){
+   count.scored++;
+   count["scored"+suffix]++;
+  }else{
+   count.conceded++;
+   count["conceded"+suffix]++;
+  }
+ });
+
+ return count;
+}
+function renderTeamAnalysis(){
+ let ms=sortedSeasonMatches(),
+s=stats(ms),
+home=venueStats(ms,"HOME"),
+away=venueStats(ms,"AWAY"),
+neutral=venueStats(ms,"NEUTRAL"),
+last5=stats(ms.slice(-5)),
+last10=stats(ms.slice(-10)),
+months=teamMonthStats(ms),
+goals=goalPeriodData(ms,"GOAL"),
+concedes=goalPeriodData(ms,"CONCEDE"),
+formations=formationStats(ms),
+fg=firstGoalData(ms),
+tabBody="";
+ if(teamTab==="OVERVIEW"){
+  let recent=[...ms].reverse().slice(0,5);
+  tabBody=`<div class="grid stats-grid">${teamMetric("MATCHES",s.p,"試合数")}${teamMetric("WIN RATE",s.wr+"%",recordLabel(s))}${teamMetric("POINTS",s.pts,"勝点")}${teamMetric("GOAL DIFFERENCE",(s.gd>0?"+":"")+s.gd,"得失点差")}${teamMetric("GOALS",s.gf,"総得点")}${teamMetric("CONCEDED",s.ga,"総失点")}${teamMetric("AVG GOALS",average(s.gf,s.p),"1試合平均得点")}${teamMetric("AVG CONCEDED",average(s.ga,s.p),"1試合平均失点")}</div><div class="grid dashboard-grid"><div class="card"><div class="card-title">RESULT DISTRIBUTION</div>${resultChart(s)}</div><div class="card"><div class="card-title">VENUE PERFORMANCE</div><div class="mini-list">${[["HOME",home],["AWAY",away],["NEUTRAL",neutral]].map(([label,z])=>`<div class="mini-row"><span>${label}</span><strong>${z.w}-${z.d}-${z.l} · ${z.gf}:${z.ga}</strong></div>`).join("")}</div></div></div><div class="card" style="margin-top:15px"><div class="card-title">RECENT MATCHES</div>${recent.length?`<div class="table-wrap"><table><thead><tr><th>DATE</th><th>COMPETITION</th><th>OPPONENT</th><th>SCORE</th><th>RESULT</th><th></th></tr></thead><tbody>${recent.map(m=>matchRow(m,false).replace("</tr>",`<td><button class="btn btn-small" onclick="openDetail('${m.id}')">詳細</button></td></tr>`)).join("")}</tbody></table></div>`:`<div class="empty">試合データがありません</div>`}</div>`;
+ }
+ if(teamTab==="PERFORMANCE"){
+  let comps={};
+
+ms.forEach(m=>{
+ let competition=m.competition||"大会未設定";
+
+ comps[competition]=comps[competition]||[];
+ comps[competition].push(m);
+});
+  tabBody=`<div class="grid stats-grid">${teamMetric("HOME RECORD",recordLabel(home),`得点 ${home.gf} · 失点 ${home.ga}`)}${teamMetric("AWAY RECORD",recordLabel(away),`得点 ${away.gf} · 失点 ${away.ga}`)}${teamMetric("HOME WIN RATE",percent(home.w,home.p),`${home.p}試合`)}${teamMetric("AWAY WIN RATE",percent(away.w,away.p),`${away.p}試合`)}${teamMetric("NEUTRAL",recordLabel(neutral),`${neutral.p}試合`)}</div><div class="grid dashboard-grid"><div class="card"><div class="card-title">HOME PERFORMANCE</div>${resultChart(home)}<div class="mini-list" style="margin-top:12px"><div class="mini-row"><span>平均得点</span><strong>${average(home.gf,home.p)}</strong></div><div class="mini-row"><span>平均失点</span><strong>${average(home.ga,home.p)}</strong></div><div class="mini-row"><span>得失点差</span><strong>${home.gd>0?"+":""}${home.gd}</strong></div></div></div><div class="card"><div class="card-title">AWAY PERFORMANCE</div>${resultChart(away)}<div class="mini-list" style="margin-top:12px"><div class="mini-row"><span>平均得点</span><strong>${average(away.gf,away.p)}</strong></div><div class="mini-row"><span>平均失点</span><strong>${average(away.ga,away.p)}</strong></div><div class="mini-row"><span>得失点差</span><strong>${away.gd>0?"+":""}${away.gd}</strong></div></div></div></div><div class="card"><div class="card-title">NEUTRAL PERFORMANCE</div>${resultChart(neutral)}<div class="mini-list" style="margin-top:12px"><div class="mini-row"><span>平均得点</span><strong>${average(neutral.gf,neutral.p)}</strong></div><div class="mini-row"><span>平均失点</span><strong>${average(neutral.ga,neutral.p)}</strong></div><div class="mini-row"><span>得失点差</span><strong>${neutral.gd>0?"+":""}${neutral.gd}</strong></div></div></div></div><div class="card" style="margin-top:15px"><div class="card-title">COMPETITION RECORD</div>${Object.keys(comps).length?`<div class="table-wrap"><table><thead><tr><th>COMPETITION</th><th>試合</th><th>勝-分-敗</th><th>勝率</th><th>得点</th><th>平均得点</th><th>失点</th><th>平均失点</th><th>得失点</th><th>勝点</th></tr></thead><tbody>${Object.entries(comps).map(([c,x])=>{let z=stats(x);return`<tr><td>${esc(c)}</td><td>${z.p}</td><td>${z.w}-${z.d}-${z.l}</td><td>${z.wr}%</td><td>${z.gf}</td><td>${average(z.gf,z.p)}</td><td>${z.ga}</td><td>${average(z.ga,z.p)}</td><td>${z.gd>0?"+":""}${z.gd}</td><td>${z.pts}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">大会データなし</div>`}</div><div class="card" style="margin-top:15px"><div class="card-title">MONTHLY PERFORMANCE</div>${months.length?`<div class="table-wrap"><table><thead><tr><th>MONTH</th><th>試合</th><th>勝-分-敗</th><th>勝率</th><th>得点</th><th>平均得点</th><th>失点</th><th>平均失点</th><th>勝点</th></tr></thead><tbody>${months.map(x=>`<tr><td>${esc(x.month)}</td><td>${x.s.p}</td><td>${x.s.w}-${x.s.d}-${x.s.l}</td><td>${x.s.wr}%</td><td>${x.s.gf}</td><td>${average(x.s.gf,x.s.p)}</td><td>${x.s.ga}</td><td>${average(x.s.ga,x.s.p)}</td><td>${x.s.pts}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">月別データなし</div>`}</div>`;
+ }
+ if(teamTab==="ATTACK"){
+  let goalTotal=goals.events.length,
+first=fg.scored,
+unknown=goals.events.length===0,
+unregistered=ms.filter(m=>!(m.detail?.events||[]).some(e=>["ゴール","得点"].includes(e.type))).length,
+perHalf={
+ first:goals.events.filter(e=>e.minute<=45).length,
+ second:goals.events.filter(e=>e.minute>45).length
+},
+  tabBody=`<div class="notice">得点時間分析はMATCH DETAILのTIMELINEに「ゴール/得点」イベントを登録した試合のみ対象です。スコアからイベント時間を推測しません。</div><div class="grid stats-grid">${teamMetric("TOTAL GOALS",s.gf,"総得点")}${teamMetric("GOALS / MATCH",average(s.gf,s.p),"平均得点")}${teamMetric("GOAL EVENTS",goalTotal,goalTotal?"タイムライン登録済み":"イベント未登録")}${teamMetric("FIRST GOAL",first,fg.unknown+"試合はイベント不明")}</div><div class="grid dashboard-grid"><div class="card"><div class="card-title">GOAL TIME DISTRIBUTION</div>${unknown?`<div class="empty">得点時間イベントがありません</div>`:chartBars(goals.labels.map((l,i)=>({label:l+"分",v:goals.buckets[i]})))}</div><div class="card"><div class="card-title">GOALS BY HALF</div><div class="mini-list"><div class="mini-row"><span>前半 (1–45')</span><strong>${perHalf.first}</strong></div><div class="mini-row"><span>後半 (46–90+')</span><strong>${perHalf.second}</strong></div><div class="mini-row"><span>得点イベント記録なし</span><strong>${unregistered}</strong></div></div><div class="notice">得点時間が未登録の試合は時間帯集計に含まれません。</div></div></div><div class="card" style="margin-top:15px"><div class="card-title">FIRST GOAL PERFORMANCE</div>
+<div class="mini-list">
+<div class="mini-row"><span>先制した試合</span><strong>${fg.scored}試合</strong></div>
+<div class="mini-row"><span>先制時の勝利</span><strong>${fg.scoredW}勝</strong></div>
+<div class="mini-row"><span>先制時の引分</span><strong>${fg.scoredD}分</strong></div>
+<div class="mini-row"><span>先制時の敗戦</span><strong>${fg.scoredL}敗</strong></div>
+<div class="mini-row"><span>先制時の勝率</span><strong>${percent(fg.scoredW,fg.scored)} </strong></div>
+<div class="mini-row"><span>先に失点した試合</span><strong>${fg.conceded}試合</strong></div>
+<div class="mini-row"><span>先に失点して勝利</span><strong>${fg.concededW}勝</strong></div>
+<div class="mini-row"><span>先に失点して引分</span><strong>${fg.concededD}分</strong></div>
+<div class="mini-row"><span>先に失点して敗戦</span><strong>${fg.concededL}敗</strong></div>
+<div class="mini-row"><span>先に失点した場合の勝率</span><strong>${percent(fg.concededW,fg.conceded)}</strong></div>
+<div class="mini-row"><span>先制イベント不明</span><strong>${fg.unknown}試合</strong></div>
+</div></div>`;
+ }
+
+ if(teamTab==="DEFENSE"){
+  let clean=cleanSheetCount(ms),
+events=concedes.events.length,
+unregistered=ms.filter(m=>!(m.detail?.events||[]).some(e=>["失点","相手ゴール"].includes(e.type))).length,
+oneOrLess=ms.filter(m=>
+ m.ga!==""&&
+ m.ga!==null&&
+ m.ga!==undefined&&
+ Number.isFinite(Number(m.ga))&&
+ Number(m.ga)>=0&&
+ Number(m.ga)<=1
+).length,
+
+concededTwoPlus=ms.filter(m=>
+ m.ga!==""&&
+ m.ga!==null&&
+ m.ga!==undefined&&
+ Number.isFinite(Number(m.ga))&&
+ Number(m.ga)>=2
+).length;
+  tabBody=`<div class="notice">失点時間分析はMATCH DETAILのTIMELINEに「失点/相手ゴール」イベントを登録した試合のみ対象です。</div><div class="grid stats-grid">${teamMetric("TOTAL CONCEDED",s.ga,"総失点")}${teamMetric("CONCEDED / MATCH",average(s.ga,s.p),"平均失点")}${teamMetric("CLEAN SHEETS",clean,percent(clean,s.p)+" 無失点率")}${teamMetric("1失点以下",oneOrLess,"試合")}
+${teamMetric("2失点以上",concededTwoPlus,"試合")}${teamMetric("CONCEDE EVENTS",events,events?"時間登録あり":"時間イベント未登録")}</div><div class="grid dashboard-grid"><div class="card"><div class="card-title">CONCEDED TIME DISTRIBUTION</div>${events?chartBars(concedes.labels.map((l,i)=>({label:l+"分",v:concedes.buckets[i]}))):`<div class="empty">失点時間イベントがありません</div>`}</div><div class="card"><div class="card-title">DEFENSIVE RECORD</div>
+<div class="mini-list">
+<div class="mini-row"><span>無失点試合</span><strong>${clean}試合</strong></div>
+<div class="mini-row"><span>無失点率</span><strong>${percent(clean,s.p)}</strong></div>
+<div class="mini-row"><span>1失点以下</span><strong>${oneOrLess}試合</strong></div>
+<div class="mini-row"><span>2失点以上</span><strong>${concededTwoPlus}試合</strong></div>
+<div class="mini-row"><span>失点した試合</span><strong>${s.p-clean}試合</strong></div>
+<div class="mini-row"><span>失点イベント記録なし</span><strong>${unregistered}試合</strong></div>
+</div></div><div class="card" style="margin-top:15px"><div class="card-title">WHEN CONCEDING FIRST</div><div class="mini-list"><div class="mini-row"><span>先に失点した試合</span><strong>${fg.conceded}試合</strong></div><div class="mini-row"><span>先に失点して勝利</span><strong>${fg.concededW}勝</strong></div><div class="mini-row"><span>先に失点して引分</span><strong>${fg.concededD}分</strong></div><div class="mini-row"><span>先に失点して敗戦</span><strong>${fg.concededL}敗</strong></div><div class="mini-row"><span>イベント不明</span><strong>${fg.unknown}試合</strong></div></div></div>`;
+ }
+ if(teamTab==="TACTICAL"){
+  tabBody=`<div class="notice">フォーメーションはMATCH DETAIL → TACTICSに登録された開始フォーメーションから集計します。未登録の試合は「未登録」として扱います。</div><div class="grid stats-grid">${teamMetric("FORMATIONS",formations.length,"登録済み種類")}${teamMetric("TACTICS DATA",formations.reduce((n,x)=>n+x.matches.length,0),"記録あり試合")}${teamMetric("NO FORMATION",ms.filter(m=>typeof m.detail?.tactics?.formation!=="string"||!m.detail.tactics.formation.trim()).length,"未登録試合")}${teamMetric("MATCHES",s.p,"対象試合")}</div><div class="card" style="margin-top:15px"><div class="card-title">FORMATION PERFORMANCE</div>${formations.length?`<div class="table-wrap"><table><thead><tr><th>FORMATION</th><th>試合</th><th>勝-分-敗</th><th>勝率</th><th>得点</th><th>平均得点</th><th>失点</th><th>平均失点</th><th>得失点</th><th>勝点</th></tr></thead><tbody>${formations.map(x=>`<tr><td><strong>${esc(x.formation)}</strong></td><td>${x.s.p}</td><td>${x.s.w}-${x.s.d}-${x.s.l}</td><td>${x.s.wr}%</td><td>${x.s.gf}</td>
+<td>${average(x.s.gf,x.s.p)}</td>
+<td>${x.s.ga}</td>
+<td>${average(x.s.ga,x.s.p)}</td>
+<td>${x.s.gd>0?"+":""}${x.s.gd}</td>
+<td>${x.s.pts}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">フォーメーションデータがありません。MATCH DETAILのTACTICSから登録してください。</div>`}</div><div class="card" style="margin-top:15px"><div class="card-title">FORMATION USAGE</div>${formations.length?chartBars(formations.map(x=>({
+ label:x.formation+" ("+percent(x.matches.length,formations.reduce((n,f)=>n+f.matches.length,0))+")",
+ v:x.matches.length
+})),s.p):`<div class="empty">登録データなし</div>`}</div>`;
+ }
+ if(teamTab==="TRENDS"){
+  let trend=ms.map((m,i)=>({m,i,s:stats(ms.slice(0,i+1))})),maxG=Math.max(1,...ms.map(m=>+m.gf||0)),maxC=Math.max(1,...ms.map(m=>+m.ga||0)),maxP=Math.max(1,...trend.map(x=>x.s.pts));
+  tabBody=`<div class="grid stats-grid">${teamMetric("LAST 5",recordLabel(last5),`${last5.gf}得点 · ${last5.ga}失点`)}
+${teamMetric("LAST 5 WIN RATE",last5.wr+"%",`${last5.p}試合`)}
+${teamMetric("LAST 5 AVG GOALS",average(last5.gf,last5.p),"1試合平均得点")}
+${teamMetric("LAST 5 AVG CONCEDED",average(last5.ga,last5.p),"1試合平均失点")}${teamMetric("LAST 10",recordLabel(last10),`${last10.gf}得点 · ${last10.ga}失点`)}
+${teamMetric("LAST 10 WIN RATE",last10.wr+"%",`${last10.p}試合`)}
+${teamMetric("LAST 10 AVG GOALS",average(last10.gf,last10.p),"1試合平均得点")}${teamMetric("LAST 10 AVG CONCEDED",average(last10.ga,last10.p),"1試合平均失点")}</div><div class="card" style="margin-top:15px"><div class="card-title">MATCH-BY-MATCH GOALS</div>${ms.length?`<div class="trend-chart"><svg viewBox="0 0 ${Math.max(500,ms.length*65)} 250" preserveAspectRatio="none"><line x1="25" y1="20" x2="25" y2="220" stroke="#444"/><line x1="25" y1="220" x2="${Math.max(500,ms.length*65)-15}" y2="220" stroke="#444"/>${ms.map((m,i)=>{let x=45+i*65;let h=+m.gf/maxG*160,ha=+m.ga/maxC*160;return`<rect x="${x}" y="${220-h}" width="17" height="${h}" fill="#b51f35" rx="3"><title>${esc(m.opponent)} 得点 ${m.gf}</title></rect><rect x="${x+20}" y="${220-ha}" width="17" height="${ha}" fill="#555b67" rx="3"><title>${esc(m.opponent)} 失点 ${m.ga}</title></rect><text x="${x+15}" y="239" fill="#aaa" font-size="9" text-anchor="middle">${i+1}</text>`}).join("")}</svg></div><div class="chart-legend"><span><i class="legend-dot" style="background:#b51f35"></i>得点</span><span><i class="legend-dot" style="background:#555b67"></i>失点</span></div>`:`<div class="empty">試合データなし</div>`}</div><div class="card" style="margin-top:15px">
+<div class="card-title">CUMULATIVE POINTS</div>
+${ms.length?chartBars(trend.map(x=>({
+ label:`${x.i+1}試合`,
+ v:x.s.pts
+})),maxP):`<div class="empty">試合データがありません。試合を登録すると累計勝点が表示されます。</div>`}
+</div><div class="card" style="margin-top:15px"><div class="card-title">MATCH TREND TABLE</div>${ms.length?`<div class="table-wrap"><table><thead><tr><th>#</th><th>DATE</th><th>OPPONENT</th><th>SCORE</th><th>RESULT</th><th>累計勝点</th><th></th></tr></thead><tbody>${trend.map(x=>`<tr><td>${x.i+1}</td><td>${esc(x.m.date||"—")}</td><td>${esc(x.m.opponent)}</td><td>${x.m.gf}-${x.m.ga}</td><td><span class="result ${resultOf(x.m)}">${resultOf(x.m)}</span></td><td>${x.s.pts}</td><td><button class="btn btn-small" onclick="openDetail('${x.m.id}')">詳細</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">試合データなし</div>`}</div>`;
+ }
+ document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">TEAM ANALYSIS · v0.7</div><h2>TEAM ANALYSIS</h2><p>チーム全体のパフォーマンス・攻撃・守備・戦術・シーズン推移</p></div><button class="btn" onclick="setPage('MATCH CENTER')">MATCH CENTER →</button></div><div class="tabs">${teamTabButtons()}</div>${tabBody}`;
+}
+
+/* PLAYER DATABASE */
+const positions=[
+ "GK","CB","RB","LB","RWB","LWB",
+ "DM","CM","AM","RM","LM",
+ "RW","LW","ST"
+];function renderPlayers(){let ps=state.players.filter(p=>p.status!=="退団"||p.statusSeason===state.activeSeason),q=document.getElementById("playerSearch")?.value||"",filter=document.getElementById("positionFilter")?.value||"",filtered=ps.filter(p=>(!q||(p.name+" "+p.nameEn+" "+p.number).toLowerCase().includes(q.toLowerCase()))&&(!filter||p.position===filter));document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">PLAYER DATABASE</div><h2>PLAYER DATABASE</h2><p>選手プロフィール・所属・ポジション・個人情報管理</p></div><button class="btn btn-red" onclick="openPlayerForm()">＋ ADD PLAYER</button></div><div class="grid stats-grid"><div class="card"><div class="stat-label">REGISTERED PLAYERS</div><div class="stat-value">${ps.length}</div></div><div class="card"><div class="stat-label">GOALKEEPERS</div><div class="stat-value">${ps.filter(p=>p.position==="GK").length}</div></div><div class="card"><div class="stat-label">FIELD PLAYERS</div><div class="stat-value">${ps.filter(p=>p.position!=="GK").length}</div></div><div class="card"><div class="stat-label">DATABASE</div><div class="stat-value">LOCAL</div></div></div><div class="card" style="margin-top:15px"><div class="toolbar"><input id="playerSearch" placeholder="選手名・背番号で検索" value="${esc(q)}" oninput="renderPlayers()"><select id="positionFilter" onchange="renderPlayers()"><option value="">全ポジション</option>${positions.map(p=>`<option ${p===filter?"selected":""}>${p}</option>`).join("")}</select><button class="btn" onclick="exportJSON()">バックアップ</button>
+<button class="btn" onclick="document.getElementById('importFile').click()">バックアップ読み込み</button>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this.files[0]);this.value=''"></div>${filtered.length?`<div class="player-grid">${filtered.map(playerCard).join("")}</div>`:`<div class="empty">${ps.length?"該当選手が見つかりません":"まだ選手が登録されていません"}</div>`}</div>`}
+function playerCard(p){return`<div class="player-card" onclick="openProfile('${p.id}')"><div class="player-top"><div class="player-number">${esc(p.number||"—")}</div><div><div class="player-name">${esc(p.name)}</div><div class="player-meta">${esc(p.nameEn||"")} · ${esc(p.position||"未設定")}</div></div></div><div class="player-tags"><span class="tag">${esc(p.position||"未設定")}</span>${p.subPosition?`<span class="tag">${esc(p.subPosition)}</span>`:""}<span class="tag">${esc(p.status||"在籍")}</span></div><div class="player-meta" style="margin-top:12px">${p.birth?`生年月日：${esc(p.birth)}`:"生年月日未登録"} ${p.foot?` · 利き足：${esc(p.foot)}`:""}</div></div>`}
+function openPlayerForm(id=null){editingPlayer=id;let p=id?state.players.find(x=>x.id===id):null;document.getElementById("modal").innerHTML=`<h3>${p?"選手編集":"選手登録"}</h3><div class="form-grid"><div class="field"><label>選手名（必須）</label><input id="pName" value="${esc(p?.name||"")}" placeholder="選手名"></div><div class="field"><label>英字表記</label><input id="pNameEn" value="${esc(p?.nameEn||"")}"></div><div class="field"><label>背番号</label><input id="pNumber" value="${esc(p?.number||"")}"></div><div class="field"><label>主ポジション</label><select id="pPosition"><option value="">選択</option>${positions.map(x=>`<option ${p?.position===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>副ポジション</label><select id="pSubPosition"><option value="">なし</option>${positions.map(x=>`<option ${p?.subPosition===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>生年月日</label><input id="pBirth" type="date" value="${esc(p?.birth||"")}"></div><div class="field"><label>出身国</label><input id="pCountry" value="${esc(p?.country||"")}" placeholder="日本"></div><div class="field"><label>身長（cm）</label><input id="pHeight" type="number" value="${esc(p?.height||"")}" placeholder="例：180"></div>
+<div class="field"><label>移籍金額</label><input id="pTransferFee" value="${esc(p?.transferFee||"")}" placeholder="例：100000000"></div><div class="field"><label>利き足</label><select id="pFoot"><option value="">未設定</option><option ${p?.foot==="右"?"selected":""}>右</option><option ${p?.foot==="左"?"selected":""}>左</option><option ${p?.foot==="両足"?"selected":""}>両足</option></select></div><div class="field"><label>所属状況</label><select id="pStatus">${["在籍","期限付き移籍","負傷離脱","退団","その他"].map(x=>`<option ${p?.status===x?"selected":""}>${x}</option>`).join("")}</select></div><div class="field"><label>加入日</label><input id="pJoin" type="date" value="${esc(p?.joinDate||"")}"></div><div class="field"><label>退団日</label><input id="pLeave" type="date" value="${esc(p?.leaveDate||"")}"></div><div class="field full"><label>選手の特徴・プレースタイル</label><textarea id="pTraits">${esc(p?.traits||"")}</textarea></div><div class="field full"><label>分析メモ</label><textarea id="pNotes">${esc(p?.notes||"")}</textarea></div></div><div class="modal-actions"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-red" onclick="savePlayer()">保存</button></div>`;openModal()}
+function savePlayer(){
+ const val=id=>document.getElementById(id)?.value??"";
+ let name=val("pName").trim();
+
+ if(!name){
+  showToast("選手名を入力してください");
+  return;
+ }
+
+ let old=editingPlayer?state.players.find(x=>x.id===editingPlayer):null;
+
+ let obj={
+  ...(old||{}),
+  id:old?.id||"p_"+Date.now(),
+  name,
+  nameEn:val("pNameEn").trim(),
+  number:val("pNumber").trim(),
+  position:val("pPosition"),
+  subPosition:val("pSubPosition"),
+  birth:val("pBirth"),
+  height:val("pHeight"),
+  country:val("pCountry").trim(),
+  transferFee:val("pTransferFee").trim(),
+  foot:val("pFoot"),
+  status:val("pStatus"),
+  joinDate:val("pJoin"),
+  leaveDate:val("pLeave"),
+  traits:val("pTraits"),
+  notes:val("pNotes"),
+  statusSeason:state.activeSeason,
+  seasonStats:old?.seasonStats||{},
+  matchStats:old?.matchStats||[],
+  advancedStats:old?.advancedStats||{},
+  marketValueHistory:old?.marketValueHistory||[],
+  trophies:old?.trophies||[],
+  clubHistory:old?.clubHistory||[],
+  nationalTeamHistory:old?.nationalTeamHistory||[]
+ };
+
+ if(old)Object.assign(old,obj);
+ else state.players.push(obj);
+
+ saveState();
+ closeModal();
+ renderPlayers();
+ showToast(old?"選手情報を更新":"選手登録完了");
+}
+function openProfile(id){profileId=id;currentPage="PLAYER PROFILE";document.getElementById("topTitle").textContent="PLAYER PROFILE";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page==="PLAYER DATABASE"));renderProfile()}
+function ageAt(b){if(!b)return"";let birth=new Date(b),now=new Date(),a=now.getFullYear()-birth.getFullYear();if(now.getMonth()<birth.getMonth()||(now.getMonth()===birth.getMonth()&&now.getDate()<birth.getDate()))a--;return a}
+function renderProfile(){let p=state.players.find(x=>x.id===profileId);if(!p)return setPage("PLAYER DATABASE");let ss=p.seasonStats?.[state.activeSeason]||{},seasonData=p.seasonStats||{},history=Object.keys(seasonData).sort((a,b)=>startYear(b)-startYear(a));let marketHistory=p.marketValueHistory||[];let matchHistory=p.matchStats||[];let advanced=p.advancedStats||{};let clubHistory=p.clubHistory||[];
+let nationalHistory=p.nationalTeamHistory||[];document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">PLAYER PROFILE</div><h2>${esc(p.name)}</h2><p>選手個人プロフィール・履歴</p></div><div><button class="btn" onclick="openPlayerForm('${p.id}')">編集</button><button class="btn" onclick="setPage('PLAYER DATABASE')">← 選手一覧</button></div></div><div class="profile-header"><div class="profile-number">${esc(p.number||"—")}</div><div><div class="profile-name">${esc(p.name)}</div><div class="profile-sub">${esc(p.nameEn||"")} · ${esc(p.position||"未設定")}${p.subPosition?` / ${esc(p.subPosition)}`:""}</div><div class="player-tags"><span class="tag">${esc(p.status||"在籍")}</span><span class="tag">${esc(p.foot||"利き足未設定")}</span></div></div></div><div class="grid stats-grid"><div class="card"><div class="stat-label">AGE</div><div class="stat-value">${ageAt(p.birth)||"—"}</div></div><div class="card"><div class="stat-label">HEIGHT</div><div class="stat-value">${p.height||"—"}${p.height?" cm":""}</div></div><div class="card"><div class="stat-label">POSITION</div><div class="stat-value" style="font-size:20px">${esc(p.position||"—")}</div><div class="stat-sub">${esc(p.subPosition||"副ポジション未設定")}</div></div><div class="card"><div class="stat-label">SEASON</div><div class="stat-value" style="font-size:20px">${esc(state.activeSeason)}</div></div></div><div class="grid dashboard-grid"><div class="card"><div class="card-title">PLAYER INFORMATION</div><div class="mini-list">${[["出身国",p.country||"未登録"],
+["移籍金額",p.transferFee?Number(p.transferFee).toLocaleString("ja-JP")+" 円":"未登録"],["加入日",p.joinDate||"未登録"],["退団日",p.leaveDate||"—"],["所属状況",p.status||"未登録"]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${esc(x[1])}</strong></div>`).join("")}</div></div><div class="card" style="margin-top:15px">
+ <div class="card" style="margin-top:15px">
+ <div class="card-title">MARKET VALUE HISTORY</div>
+ ${marketHistory.length?`
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>日付</th><th>市場価値</th><th>所属クラブ</th></tr></thead>
+   <tbody>
+    ${marketHistory.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(v=>`
+     <tr>
+      <td>${esc(v.date||"—")}</td>
+      <td>${v.value?Number(v.value).toLocaleString("ja-JP")+" 円":"—"}</td>
+      <td>${esc(v.club||"—")}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:`<div class="empty">市場価値データ未登録</div>`}
+</div>
+<div class="card" style="margin-top:15px">
+ <div class="card-title">TROPHIES</div>
+ ${p.trophies?.length?`
+ <div class="mini-list">
+  ${p.trophies.map(t=>`
+   <div class="mini-row">
+    <span>${esc(t.season||"—")} · ${esc(t.competition||"")}</span>
+    <strong>${esc(t.title||"—")}</strong>
+   </div>
+  `).join("")}
+ </div>`:`<div class="empty">獲得タイトル未登録</div>`}
+</div><div class="card" style="margin-top:15px">
+ <div class="card-title">CLUB HISTORY</div>
+ ${clubHistory.length?`
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>シーズン</th><th>クラブ</th><th>出場</th><th>G</th><th>A</th></tr></thead>
+   <tbody>
+    ${clubHistory.map(c=>`
+     <tr>
+      <td>${esc(c.season||"—")}</td>
+      <td>${esc(c.club||"—")}</td>
+      <td>${c.apps??"—"}</td>
+      <td>${c.goals??"—"}</td>
+      <td>${c.assists??"—"}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:`<div class="empty">所属クラブ遍歴未登録</div>`}
+</div><div class="card" style="margin-top:15px">
+ <div class="card-title">NATIONAL TEAM HISTORY</div>
+ ${nationalHistory.length?`
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>シーズン</th><th>代表</th><th>出場</th><th>G</th><th>A</th></tr></thead>
+   <tbody>
+    ${nationalHistory.map(n=>`
+     <tr>
+      <td>${esc(n.season||"—")}</td>
+      <td>${esc(n.team||"日本代表")}</td>
+      <td>${n.apps??"—"}</td>
+      <td>${n.goals??"—"}</td>
+      <td>${n.assists??"—"}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:`<div class="empty">代表歴未登録</div>`}
+</div>
+ <div class="card-title">MATCH HISTORY</div>
+ ${matchHistory.length?`
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr><th>日付</th><th>大会</th><th>対戦相手</th><th>結果</th><th>出場時間</th><th>G</th><th>A</th><th>評価</th></tr>
+   </thead>
+   <tbody>
+    ${matchHistory.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(m=>`
+     <tr>
+      <td>${esc(m.date||"—")}</td>
+      <td>${esc(m.competition||"—")}</td>
+      <td>${esc(m.opponent||"—")}</td>
+      <td>${esc(m.result||"—")}</td>
+      <td>${m.minutes??"—"}</td>
+      <td>${m.goals??"—"}</td>
+      <td>${m.assists??"—"}</td>
+      <td>${m.rating??"—"}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:`<div class="empty">試合記録未登録</div>`}
+</div><div class="card" style="margin-top:15px">
+ <div class="card-title">ADVANCED STATISTICS</div>
+ ${Object.keys(advanced).length?`
+ <div class="mini-list">
+  ${Object.entries(advanced).map(([key,value])=>`
+   <div class="mini-row">
+    <span>${esc(key)}</span>
+    <strong>${esc(String(value))}</strong>
+   </div>
+  `).join("")}
+ </div>`:`<div class="empty">詳細スタッツ未登録</div>`}
+</div>
+ ${marketHistory.length?`
+ <div class="table-wrap">
+  <table>
+   <thead><tr><th>日付</th><th>市場価値</th><th>所属クラブ</th></tr></thead>
+   <tbody>
+    ${marketHistory.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(v=>`
+     <tr>
+      <td>${esc(v.date||"—")}</td>
+      <td>${v.value?Number(v.value).toLocaleString("ja-JP")+" 円":"—"}</td>
+      <td>${esc(v.club||"—")}</td>
+     </tr>
+    `).join("")}
+   </tbody>
+  </table>
+ </div>`:`<div class="empty">市場価値データ未登録</div>`}
+</div><div class="card"><div class="card-title">PLAYER NOTES</div><p style="font-size:12px;line-height:1.8">${esc(p.traits||"特徴メモ未登録")}</p><hr style="border-color:var(--border)"><p style="font-size:12px;line-height:1.8">${esc(p.notes||"分析メモ未登録")}</p></div></div><div class="card" style="margin-top:15px"><div class="card-title">SEASON RECORD · ${esc(state.activeSeason)}</div><div class="notice">手動入力記録。未入力数値は0として扱わない。</div><div class="grid stats-grid">${[["APPEARANCES",ss.apps],["STARTS",ss.starts],["MINUTES",ss.minutes],["GOALS",ss.goals],["ASSISTS",ss.assists],["YELLOW",ss.yellow],["RED",ss.red]].map(x=>`<div class="card"><div class="stat-label">${x[0]}</div><div class="stat-value">${x[1]??"—"}</div></div>`).join("")}<div class="card"><button class="btn btn-red" onclick="openSeasonStatsForm('${p.id}')">シーズン記録編集</button></div></div></div><div class="card" style="margin-top:15px"><div class="card-title">SEASON HISTORY</div>${history.length?`<div class="table-wrap"><table><thead><tr><th>SEASON</th><th>出場</th><th>先発</th><th>分</th><th>G</th><th>A</th></tr></thead><tbody>${history.map(y=>{let z=seasonData[y];return`<tr><td>${esc(y)}</td><td>${z.apps??"—"}</td><td>${z.starts??"—"}</td><td>${z.minutes??"—"}</td><td>${z.goals??"—"}</td><td>${z.assists??"—"}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="empty">シーズン記録未登録</div>`}</div><div class="form-actions"><button class="btn" onclick="openPlayerAnalysis('${p.id}')">PLAYER ANALYSIS →</button><button class="btn" onclick="deletePlayer('${p.id}')">選手削除</button></div>`}
+function openSeasonStatsForm(id){let p=state.players.find(x=>x.id===id),s=p.seasonStats?.[state.activeSeason]||{};document.getElementById("modal").innerHTML=`<h3>シーズン記録 · ${esc(p.name)}</h3><div class="notice">${esc(state.activeSeason)}シーズンの手動入力記録</div><div class="form-grid">${[["apps","出場試合"],["starts","先発"],["minutes","出場時間（分）"],["goals","ゴール"],["assists","アシスト"],["yellow","イエローカード"],["red","レッドカード"]].map(([k,l])=>`<div class="field"><label>${l}</label><input type="number" min="0" id="ss_${k}" value="${s[k]??""}"></div>`).join("")}</div><div class="modal-actions"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-red" onclick="saveSeasonStats('${id}')">保存</button></div>`;openModal()}
+function saveSeasonStats(id){let p=state.players.find(x=>x.id===id);p.seasonStats=p.seasonStats||{};let o={};["apps","starts","minutes","goals","assists","yellow","red"].forEach(k=>{let v=document.getElementById("ss_"+k).value;if(v!=="")o[k]=+v});p.seasonStats[state.activeSeason]=o;saveState();closeModal();renderProfile();showToast("シーズン記録保存")}
+function deletePlayer(id){let p=state.players.find(x=>x.id===id);if(p&&confirm(`${p.name}をデータベースから削除しますか？`)){state.players=state.players.filter(x=>x.id!==id);saveState();setPage("PLAYER DATABASE");showToast("選手削除")}}
+
+/* PLAYER ANALYSIS */
+const analysisTabs=["OVERVIEW","PERFORMANCE","ATTACK","DEFENSE","TACTICAL","MATCH HISTORY","AI PLAYER REPORT"];
+function openPlayerAnalysis(id){analysisPlayerId=id;analysisTab="OVERVIEW";analysisSearch="";currentPage="PLAYER ANALYSIS";document.getElementById("topTitle").textContent="PLAYER ANALYSIS";document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page==="PLAYER ANALYSIS"));renderPlayerAnalysis()}
+function renderPlayerAnalysis(){let p=state.players.find(x=>x.id===analysisPlayerId);if(p){renderSelectedPlayerAnalysis(p);return}let ps=playersThisSeason().filter(p=>p.status!=="退団"),filter=ps.filter(p=>!analysisSearch||(p.name+" "+(p.nameEn||"")+" "+(p.number||"")+" "+(p.position||"")).toLowerCase().includes(analysisSearch.toLowerCase()));document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">PLAYER ANALYSIS · v0.5</div><h2>PLAYER ANALYSIS</h2><p>分析する選手を選択してください</p></div><button class="btn" onclick="setPage('PLAYER DATABASE')">PLAYER DATABASE →</button></div><div class="card"><div class="toolbar"><input id="analysisSearchInput" placeholder="選手名・背番号・ポジションで検索" value="${esc(analysisSearch)}" oninput="analysisSearch=this.value;renderPlayerAnalysis()"></div>${filter.length?`<div class="player-grid">${filter.map(p=>`<div class="player-card" onclick="openPlayerAnalysis('${p.id}')"><div class="player-top"><div class="player-number">${esc(p.number||"—")}</div><div><div class="player-name">${esc(p.name)}</div><div class="player-meta">${esc(p.nameEn||"")} · ${esc(p.position||"未設定")}</div></div></div><div class="player-tags"><span class="tag">${esc(p.position||"未設定")}</span><span class="tag">${esc(p.status||"在籍")}</span></div></div>`).join("")}</div>`:`<div class="empty">選手データがありません</div>`}</div>`}
+function renderSelectedPlayerAnalysis(p){let ss=p.seasonStats?.[state.activeSeason]||{},notes=p.analysisNotes?.[state.activeSeason]||{},tabButtons=analysisTabs.map(t=>`<button class="${analysisTab===t?"active":""}" onclick="analysisTab='${t}';renderSelectedPlayerAnalysis(state.players.find(x=>x.id===analysisPlayerId))">${t}</button>`).join(""),tabBody="";
+if(analysisTab==="OVERVIEW")tabBody=`<div class="grid stats-grid">${[["APPEARANCES",ss.apps],["STARTS",ss.starts],["GOALS",ss.goals],["ASSISTS",ss.assists]].map(x=>`<div class="card"><div class="stat-label">${x[0]}</div><div class="stat-value">${x[1]??"—"}</div></div>`).join("")}</div><div class="grid dashboard-grid"><div class="card"><div class="card-title">PLAYER INFORMATION</div><div class="mini-list">${[["ポジション",p.position||"未設定"],["副ポジション",p.subPosition||"—"],["年齢",ageAt(p.birth)||"—"],["身長",p.height?p.height+" cm":"—"],["利き足",p.foot||"—"],["所属状況",p.status||"在籍"]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${esc(x[1])}</strong></div>`).join("")}</div></div><div class="card"><div class="card-title">SEASON PERFORMANCE</div><div class="mini-list">${[["出場時間",ss.minutes!=null?ss.minutes+"分":"—"],["得点",ss.goals??"—"],["アシスト",ss.assists??"—"],["出場",ss.apps??"—"],["先発",ss.starts??"—"]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${esc(x[1])}</strong></div>`).join("")}</div><button class="btn btn-red" style="margin-top:14px" onclick="openSeasonStatsForm('${p.id}')">シーズン記録編集</button></div></div><div class="card" style="margin-top:15px"><div class="card-title">PLAYER PROFILE & NOTES</div><div class="two-col"><p>${esc(p.traits||"特徴未登録")}</p><p>${esc(p.notes||"分析メモ未登録")}</p></div><div class="form-actions"><button class="btn" onclick="openProfile('${p.id}')">PLAYER PROFILE</button><button class="btn" onclick="openPlayerForm('${p.id}')">編集</button></div></div>`;
+if(analysisTab==="PERFORMANCE"){let per90=ss.minutes>0&&ss.goals!=null?(Number(ss.goals)/Number(ss.minutes)*90).toFixed(2):"—",a90=ss.minutes>0&&ss.assists!=null?(Number(ss.assists)/Number(ss.minutes)*90).toFixed(2):"—",sr=ss.apps>0&&ss.starts!=null?(Number(ss.starts)/Number(ss.apps)*100).toFixed(1)+"%":"—";tabBody=`<div class="grid stats-grid">${teamMetric("MINUTES",ss.minutes??"—","出場時間")}${teamMetric("START RATE",sr,"先発率")}${teamMetric("GOALS / 90",per90,"90分あたり得点")}${teamMetric("ASSISTS / 90",a90,"90分あたりアシスト")}</div><div class="card" style="margin-top:15px"><div class="mini-list">${[["出場",ss.apps],["先発",ss.starts],["出場時間",ss.minutes],["ゴール",ss.goals],["アシスト",ss.assists],["警告",ss.yellow],["退場",ss.red]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${x[1]??"未入力"}</strong></div>`).join("")}</div><button class="btn btn-red" style="margin-top:14px" onclick="openSeasonStatsForm('${p.id}')">記録を編集</button></div>`}
+if(["ATTACK","DEFENSE","TACTICAL"].includes(analysisTab)){let key=analysisTab.toLowerCase(),title={ATTACK:"攻撃分析",DEFENSE:"守備分析",TACTICAL:"戦術・役割分析"}[analysisTab],hint={ATTACK:"得点機会、シュート選択、ボール運び、連係、攻撃時の特徴など。",DEFENSE:"守備対応、対人、カバー、プレス、守備時の判断など。",TACTICAL:"ポジショニング、役割、チーム戦術との関係など。"}[analysisTab];tabBody=`<div class="card"><div class="card-title">${title} · ${esc(state.activeSeason)}</div><div class="notice">${hint}</div><textarea class="analysis-note" id="playerAnalysisNote" placeholder="分析メモ…">${esc(notes[key]||"")}</textarea><div class="form-actions"><button class="btn btn-red" onclick="savePlayerAnalysisNote('${p.id}','${key}')">保存</button></div></div>`}
+if(analysisTab==="MATCH HISTORY"){let matches=state.matches.filter(m=>m.season===state.activeSeason).sort((a,b)=>(b.date||"").localeCompare(a.date||"")),ev=[];matches.forEach(m=>(m.detail?.events||[]).forEach(e=>{if((e.description||"").toLowerCase().includes(p.name.toLowerCase()))ev.push({...e,match:m})}));tabBody=`<div class="card"><div class="notice">イベント詳細に選手名が記載された記録を抽出します。</div>${matches.length?`<div class="table-wrap"><table><thead><tr><th>DATE</th><th>大会</th><th>対戦相手</th><th>スコア</th><th>結果</th><th></th></tr></thead><tbody>${matches.map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.competition)}</td><td>${m.venue==="HOME"?"vs":"@ "} ${esc(m.opponent)}</td><td>${m.gf}-${m.ga}</td><td><span class="result ${resultOf(m)}">${resultOf(m)}</span></td><td><button class="btn btn-small" onclick="openDetail('${m.id}')">詳細</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">試合データなし</div>`}<div class="card-title" style="margin-top:20px">PLAYER EVENT REFERENCES</div>${ev.length?ev.map(e=>`<div class="event"><div class="event-time">${esc(e.minute)}'</div><div class="event-type">${esc(e.type)}</div><div>${esc(e.match.opponent)}戦 · ${esc(e.description)}</div></div>`).join(""):`<div class="empty">選手名を含むイベント記録はありません</div>`}</div>`}
+if(analysisTab==="AI PLAYER REPORT")tabBody=`<div class="card"><div class="notice">自動AI分析・外部情報取得は未搭載です。データとメモを確認し、手動で下書きを作成できます。</div><div class="mini-list">${[["選手",p.name],["ポジション",p.position||"未登録"],["出場",ss.apps??"未登録"],["先発",ss.starts??"未登録"],["時間",ss.minutes??"未登録"],["得点",ss.goals??"未登録"],["アシスト",ss.assists??"未登録"]].map(x=>`<div class="mini-row"><span>${x[0]}</span><strong>${esc(String(x[1]))}</strong></div>`).join("")}</div><div class="card-title" style="margin-top:20px">ANALYSIS NOTES</div>${["attack","defense","tactical"].map(k=>`<div style="margin:14px 0"><strong>${k.toUpperCase()}</strong><p style="white-space:pre-wrap;font-size:12px">${esc(notes[k]||"未登録")}</p></div>`).join("")}<div class="field"><label>レポート下書き</label><textarea id="playerReportDraft" style="min-height:180px">${esc(notes.reportDraft||"")}</textarea></div><div class="form-actions"><button class="btn btn-red" onclick="savePlayerReportDraft('${p.id}')">下書きを保存</button></div></div>`;
+document.getElementById("content").innerHTML=`${banner()}<div class="analysis-header"><div class="analysis-profile"><div class="profile-number">${esc(p.number||"—")}</div><div><div class="eyebrow">PLAYER ANALYSIS · ${esc(state.activeSeason)}</div><div class="profile-name">${esc(p.name)}</div><div class="profile-sub">${esc(p.nameEn||"")} · ${esc(p.position||"未設定")}</div></div></div><div><button class="btn" onclick="analysisPlayerId=null;renderPlayerAnalysis()">← 選手選択</button><button class="btn" onclick="openProfile('${p.id}')">PROFILE</button></div></div><div class="tabs analysis-tabs">${tabButtons}</div>${tabBody}`}
+function savePlayerAnalysisNote(id,key){let p=state.players.find(x=>x.id===id);p.analysisNotes=p.analysisNotes||{};p.analysisNotes[state.activeSeason]=p.analysisNotes[state.activeSeason]||{};p.analysisNotes[state.activeSeason][key]=document.getElementById("playerAnalysisNote").value;saveState();renderSelectedPlayerAnalysis(p);showToast("分析メモを保存")}
+function savePlayerReportDraft(id){let p=state.players.find(x=>x.id===id);p.analysisNotes=p.analysisNotes||{};p.analysisNotes[state.activeSeason]=p.analysisNotes[state.activeSeason]||{};p.analysisNotes[state.activeSeason].reportDraft=document.getElementById("playerReportDraft").value;saveState();renderSelectedPlayerAnalysis(p);showToast("レポート下書きを保存")}
+
+/* COMPARISON v0.7 */
+let comparisonType = "MATCH";
+
+function renderComparison(){
+ const types = [
+  ["MATCH","試合比較","▣"],
+  ["PLAYER","選手比較","♙"],
+  ["SEASON","シーズン比較","◈"],
+  ["TEAM","チーム比較","⇄"]
+ ];
+
+ document.getElementById("content").innerHTML = `
+ ${banner()}
+
+ <div class="page-header">
+  <div>
+   <div class="eyebrow">COMPARISON · v0.7</div>
+   <h2>COMPARISON</h2>
+   <p>試合・選手・シーズン・チームのデータを比較</p>
+  </div>
+ </div>
+
+ <div class="tabs">
+  ${types.map(([id,name,ico])=>`
+   <button class="${comparisonType===id?"active":""}"
+    onclick="setComparisonType('${id}')">
+    ${ico} ${name}
+   </button>
+  `).join("")}
+ </div>
+
+ <div class="card">
+  <div class="card-title">COMPARISON SETTINGS</div>
+  <div id="comparisonSettings"></div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <div class="card-title">COMPARISON RESULT</div>
+  <div id="comparisonResult" class="empty">
+ 比較条件を設定すると、ここに分析結果が表示されます。
+</div>
+ </div>
+  `;
+ renderComparisonSettings();
+}
+ 
+ function setComparisonType(type){
+ comparisonType=type;
+ renderComparison();
+}
+function comparisonPoints(m){
+ if(m.gf>m.ga)return 3;
+ if(m.gf===m.ga)return 1;
+ return 0;
+}
+function compareMatches(){
+ const id1=document.getElementById("compareMatch1").value;
+ const id2=document.getElementById("compareMatch2").value;
+ const result=document.getElementById("comparisonResult");
+
+ if(id1===id2){
+  result.innerHTML=`<div class="notice">異なる2試合を選択してください。</div>`;
+  return;
+ }
+
+ const a=state.matches.find(m=>m.id===id1);
+ const b=state.matches.find(m=>m.id===id2);
+
+ if(!a||!b){
+  result.innerHTML=`<div class="notice">試合データを取得できませんでした。</div>`;
+  return;
+ }
+const outcome=m=>m.gf>m.ga?"勝利":m.gf===m.ga?"引分":"敗戦";
+  
+ const diff=(x,y)=>{
+ const d=x-y;
+ return d>0?`+${d}`:String(d);
+};const pointsA=comparisonPoints(a);
+const pointsB=comparisonPoints(b);
+const overallReason=
+ pointsA!==pointsB?"勝点を基準に判定":
+ a.gf-a.ga!==b.gf-b.ga?"得失点差を基準に判定":
+ a.gf!==b.gf?"得点数を基準に判定":
+ "すべての比較基準が同じ";
+const overall=
+ pointsA>pointsB?"①の試合が優勢":
+ pointsB>pointsA?"②の試合が優勢":
+ a.gf-a.ga>b.gf-b.ga?"①の試合が優勢":
+ b.gf-b.ga>a.gf-a.ga?"②の試合が優勢":
+ a.gf>b.gf?"①の試合が優勢":
+ b.gf>a.gf?"②の試合が優勢":
+ "両試合は同評価";
+  const competitionCompare=
+ a.competition===b.competition
+ ? "同じ大会"
+ : "異なる大会";
+  
+const venueCompare=
+ a.venue===b.venue
+ ? "同じ開催地条件"
+ : "異なる開催地条件";
+  const summary=`
+ <div class="notice">
+  得点数：① ${a.gf}点 ／ ② ${b.gf}点
+  <br>
+  失点数：① ${a.ga}点 ／ ② ${b.ga}点
+  <br>
+  勝点：① ${pointsA}点 ／ ② ${pointsB}点
+  <br>
+  得失点差：① ${a.gf-a.ga>0?"+":""}${a.gf-a.ga} ／ ② ${b.gf-b.ga>0?"+":""}${b.gf-b.ga} <br>
+    大会：① ${esc(a.competition)} ／ ② ${esc(b.competition)}
+  （${competitionCompare}）  <br>
+  開催地：① ${a.venue==="HOME"?"ホーム":a.venue==="AWAY"?"アウェイ":"中立地"} ／ ② ${b.venue==="HOME"?"ホーム":b.venue==="AWAY"?"アウェイ":"中立地"}
+（${venueCompare}）
+ </div>
+`;
+
+ result.innerHTML=`
+  <div class="card" style="margin-top:15px">
+   <h3>COMPARISON RESULT</h3>
+<div class="notice">
+ <strong>${overall}</strong>
+ <div class="muted" style="margin-top:5px">${overallReason}</div>
+</div>
+${summary}
+<div class="grid" style="grid-template-columns:1fr 1fr">
+    <div>
+     <div class="muted">${esc(a.date)}</div><div class="eyebrow">MATCH ①</div>
+     <h3>${esc(a.opponent)}</h3>
+     <div class="stat-value">${a.gf} - ${a.ga}</div>
+     <strong>${outcome(a)}</strong>
+    </div>
+    <div>
+     <div class="muted">${esc(b.date)}</div><div class="eyebrow">MATCH ②</div>
+     <h3>${esc(b.opponent)}</h3>
+     <div class="stat-value">${b.gf} - ${b.ga}</div>
+     <strong>${outcome(b)}</strong>
+    </div>
+   </div>
+   <div class="mini-list">
+    <div class="mini-row"><span>大会</span><strong>${esc(a.competition)} / ${esc(b.competition)}</strong></div>
+    <div class="mini-row"><span>開催地</span><strong>${a.venue==="HOME"?"ホーム":a.venue==="NEUTRAL"?"中立地":"アウェイ"} / ${b.venue==="HOME"?"ホーム":b.venue==="NEUTRAL"?"中立地":"アウェイ"}</strong></div>
+    <div class="mini-row"><span>獲得勝点</span><strong>${comparisonPoints(a)} / ${comparisonPoints(b)}</strong></div><div class="mini-row"><span>得点数の差</span><strong>${diff(a.gf,b.gf)}</strong></div>
+<div class="mini-row"><span>失点数の差</span><strong>${diff(a.ga,b.ga)}</strong></div>
+<div class="mini-row"><span>勝点の差</span><strong>${diff(comparisonPoints(a),comparisonPoints(b))}</strong></div>
+   </div>
+  </div>
+ `;
+}
+
+function renderComparisonSettings(){
+ const el=document.getElementById("comparisonSettings");
+ if(!el)return;
+
+ const descriptions={
+  MATCH:"試合データ同士を比較します。",
+  PLAYER:"選手のシーズン成績を比較します。",
+  SEASON:"シーズンごとのチーム成績を比較します。",
+  TEAM:"ホーム・アウェイや大会別などの条件を比較します。"
+ };
+
+ if(comparisonType==="MATCH"){
+  const matches=[...seasonMatches()]
+   .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+
+  if(matches.length<2){
+   el.innerHTML=`
+    <div class="notice">
+     試合比較には、現在のシーズンに2試合以上の登録が必要です。
+    </div>
+   `;
+   return;
+  }
+
+  el.innerHTML=`
+   <div class="notice">${descriptions.MATCH}</div>
+
+   <div class="form-grid">
+    <div class="field">
+     <label>比較する試合①</label>
+     <select id="compareMatch1">
+      ${matches.map(m=>`
+       <option value="${esc(m.id)}">
+        ${esc(m.date)}｜${esc(m.opponent)}｜${m.gf}-${m.ga}
+       </option>
+      `).join("")}
+     </select>
+    </div>
+
+    <div class="field">
+     <label>比較する試合②</label>
+     <select id="compareMatch2">
+      ${matches.map((m,i)=>`
+       <option value="${esc(m.id)}" ${i===1?"selected":""}>
+        ${esc(m.date)}｜${esc(m.opponent)}｜${m.gf}-${m.ga}
+       </option>
+      `).join("")}
+     </select>
+    </div>
+   </div>
+
+   <button class="btn btn-red" onclick="compareMatches()">
+    COMPARE
+   </button>
+  `;
+  return;
+ }
+ if(comparisonType==="PLAYER"){
+  const players=state.players.filter(p=>
+   p.status!=="退団"||p.statusSeason===state.activeSeason
+  );
+
+  if(players.length<2){
+   el.innerHTML=`
+    <div class="notice">
+     選手比較には2人以上の選手登録が必要です。
+    </div>
+   `;
+   return;
+  }
+
+  el.innerHTML=`
+   <div class="notice">${descriptions.PLAYER}</div>
+
+   <div class="form-grid">
+    <div class="field">
+     <label>比較する選手①</label>
+     <select id="comparePlayer1">
+      ${players.map(p=>`
+       <option value="${esc(p.id)}">
+        ${esc(p.number||"—")}｜${esc(p.name)}
+       </option>
+      `).join("")}
+     </select>
+    </div>
+
+    <div class="field">
+     <label>比較する選手②</label>
+     <select id="comparePlayer2">
+      ${players.map((p,i)=>`
+       <option value="${esc(p.id)}" ${i===1?"selected":""}>
+        ${esc(p.number||"—")}｜${esc(p.name)}
+       </option>
+      `).join("")}
+     </select>
+    </div>
+   </div>
+
+   <button class="btn btn-red" onclick="comparePlayers()">
+    COMPARE
+   </button>
+  `;
+  return;
+ }
+  if(comparisonType==="TEAM"){
+  el.innerHTML=`
+   <div class="notice">
+    ${descriptions.TEAM}
+    ホーム戦とアウェイ戦のチーム成績を比較します。
+   </div>
+
+   <div class="card">
+    <div class="card-title">HOME vs AWAY</div>
+    <p class="muted">
+     現在のシーズンに登録された試合を対象に比較します。
+    </p>
+    <button class="btn btn-red" onclick="compareTeamVenues()">
+     COMPARE HOME / AWAY
+    </button>
+   </div><div class="card" style="margin-top:15px">
+ <div class="card-title">COMPETITION COMPARISON</div>
+ <p class="muted">
+  大会ごとのチーム成績を比較します。
+ </p>
+ <button class="btn btn-red" onclick="compareTeamCompetitions()">
+  COMPARE COMPETITIONS
+ </button>
+</div>
+  `;
+  return;
+ }
+
+  if(comparisonType==="SEASON"){
+  const seasons=[...state.seasons].sort((a,b)=>
+   startYear(b)-startYear(a)
+  );
+
+  if(seasons.length<2){
+   el.innerHTML=`
+    <div class="notice">
+     シーズン比較機能は準備完了です。
+     <br><br>
+     現在は${esc(state.activeSeason)}のみ登録されています。
+     <br>
+     次のシーズンが追加されると、過去シーズンとの比較が可能になります。
+    </div>
+   `;
+   return;
+}
+
+  el.innerHTML=`
+   <div class="notice">
+    ${descriptions.SEASON}
+    比較する2つのシーズンを選択してください。
+   </div>
+
+   <div class="form-grid">
+    <div class="field">
+     <label>比較するシーズン①</label>
+     <select id="compareSeason1">
+      ${seasons.map(s=>`
+       <option value="${esc(s)}">${esc(s)}</option>
+      `).join("")}
+     </select>
+    </div>
+
+    <div class="field">
+     <label>比較するシーズン②</label>
+     <select id="compareSeason2">
+      ${seasons.map((s,i)=>`
+       <option value="${esc(s)}" ${i===1?"selected":""}>
+        ${esc(s)}
+       </option>
+      `).join("")}
+     </select>
+    </div>
+   </div>
+
+   <button class="btn btn-red" onclick="compareSeasons()">
+    COMPARE SEASONS
+   </button>
+  `;
+  return;
+ }
+}
+  /* SEASON COMPARISON */
+function compareSeasons(){
+ const season1=document.getElementById("compareSeason1").value;
+ const season2=document.getElementById("compareSeason2").value;
+ const result=document.getElementById("comparisonResult");
+
+ if(season1===season2){
+  result.innerHTML=`
+   <div class="notice">
+    異なるシーズンを選択してください。
+   </div>
+  `;
+  return;
+ }
+
+ function getSeasonStats(season){
+  const matches=state.matches.filter(m=>m.season===season);
+
+  const wins=matches.filter(m=>Number(m.gf)>Number(m.ga)).length;
+  const draws=matches.filter(m=>Number(m.gf)===Number(m.ga)).length;
+  const losses=matches.filter(m=>Number(m.gf)<Number(m.ga)).length;
+
+  const gf=matches.reduce((s,m)=>s+Number(m.gf||0),0);
+  const ga=matches.reduce((s,m)=>s+Number(m.ga||0),0);
+
+  return {
+   matches:matches.length,
+   wins,
+   draws,
+   losses,
+   gf,
+   ga,
+   gd:gf-ga,
+   points:wins*3+draws,
+   avgGF:matches.length?(gf/matches.length).toFixed(2):"0.00",
+   avgGA:matches.length?(ga/matches.length).toFixed(2):"0.00",
+   winRate:matches.length?(wins/matches.length*100).toFixed(1):"0.0"
+  };
+ }
+
+ const a=getSeasonStats(season1);
+ const b=getSeasonStats(season2);
+  const insights=[];
+
+const pointsDiff=b.points-a.points;
+const gfDiff=b.gf-a.gf;
+const gaDiff=b.ga-a.ga;
+const winRateDiff=Number(b.winRate)-Number(a.winRate);
+
+insights.push(
+ `勝点は${pointsDiff>0?"+" : ""}${pointsDiff}点変化しました。`
+);
+
+insights.push(
+ gfDiff>0
+  ?`得点は${gfDiff}点増加し、攻撃面が向上しました。`
+  :gfDiff<0
+   ?`得点は${Math.abs(gfDiff)}点減少しました。`
+   :"得点は変化していません。"
+);
+
+insights.push(
+ gaDiff<0
+  ?`失点は${Math.abs(gaDiff)}点減少し、守備面が改善しました。`
+  :gaDiff>0
+   ?`失点は${gaDiff}点増加しました。`
+   :"失点は変化していません。"
+);
+
+insights.push(
+ `勝率は${winRateDiff>0?"+":""}${winRateDiff.toFixed(1)}ポイント変化しました。`
+);
+
+ const metrics=[
+  ["試合数",a.matches,b.matches],
+  ["勝利",a.wins,b.wins],
+  ["引き分け",a.draws,b.draws],
+  ["敗北",a.losses,b.losses],
+  ["得点",a.gf,b.gf],
+  ["失点",a.ga,b.ga],
+  ["得失点差",a.gd,b.gd],
+  ["勝点",a.points,b.points],
+  ["平均得点",a.avgGF,b.avgGF],
+  ["平均失点",a.avgGA,b.avgGA],
+  ["勝率",a.winRate+"%",b.winRate+"%"]
+ ].map(([name,x,y])=>({
+  name,
+  first:x,
+  second:y,
+  diff:Number.parseFloat(y)-Number.parseFloat(x)
+ }));
+
+ result.innerHTML=`
+  <h3>SEASON COMPARISON</h3>
+  <div class="notice">
+ <strong>COMPARISON INSIGHT</strong>
+ ${insights.map(item=>`
+  <p>• ${item}</p>
+ `).join("")}
+</div>
+  <div class="notice">
+   ${esc(season1)} と ${esc(season2)} のチーム成績比較
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead>
+ <tr>
+  <th>項目</th>
+  <th>${esc(season1)}</th>
+  <th>${esc(season2)}</th>
+  <th>増減</th>
+ </tr>
+</thead>
+    <tbody>
+ ${metrics.map(m=>`
+  <tr>
+   <td>${m.name}</td>
+   <td>${m.first}</td>
+   <td>${m.second}</td>
+   <td style="color:${
+ ["敗北","失点"].includes(m.name)
+  ?(m.diff<0?"#22c55e":m.diff>0?"#ef4444":"var(--muted)")
+  :(m.diff>0?"#22c55e":m.diff<0?"#ef4444":"var(--muted)")
+}">
+ ${m.diff>0?"+":""}${Number.isInteger(m.diff)?m.diff:m.diff.toFixed(2)}
+</td>
+  </tr>
+ `).join("")}
+</tbody>
+   </table>
+  </div>
+ `;
+}
+function comparePlayers(){
+ const id1=document.getElementById("comparePlayer1").value;
+ const id2=document.getElementById("comparePlayer2").value;
+ const result=document.getElementById("comparisonResult");
+
+ if(id1===id2){
+  result.innerHTML=`
+   <div class="notice">
+    異なる選手を2人選択してください。
+   </div>
+  `;
+  return;
+ }
+
+ const p1=state.players.find(p=>p.id===id1);
+ const p2=state.players.find(p=>p.id===id2);
+
+ if(!p1||!p2)return;
+
+ const s1=p1.seasonStats?.[state.activeSeason]||{};
+ const s2=p2.seasonStats?.[state.activeSeason]||{};
+
+ const stats=[
+  ["出場試合","apps","試合"],
+  ["先発出場","starts","試合"],
+  ["出場時間","minutes","分"],
+  ["ゴール","goals","点"],
+  ["アシスト","assists","回"],
+  ["イエローカード","yellow","枚"],
+  ["レッドカード","red","枚"]
+ ];
+
+ const display=v=>v===undefined?"—":v;
+
+ const judge=(a,b,key)=>{
+  if(a===undefined||b===undefined)return "比較不可";
+  if(a===b)return "同数";
+  if(key==="yellow"||key==="red"){
+   return a<b?"①が少ない":"②が少ない";
+  }
+  return a>b?"①が上回る":"②が上回る";
+ };
+
+ result.innerHTML=`
+  <h3>PLAYER COMPARISON</h3>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+   <div class="card">
+    <div class="eyebrow">PLAYER ①</div>
+    <h3>${esc(p1.name)}</h3>
+    <div class="muted">${esc(p1.position||"未設定")} · ${esc(p1.number||"—")}</div>
+   </div>
+
+   <div class="card">
+    <div class="eyebrow">PLAYER ②</div>
+    <h3>${esc(p2.name)}</h3>
+    <div class="muted">${esc(p2.position||"未設定")} · ${esc(p2.number||"—")}</div>
+   </div>
+  </div>
+
+  <div class="card" style="margin-top:15px">
+   <div class="card-title">
+    SEASON STATS · ${esc(state.activeSeason)}
+   </div>
+
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>項目</th>
+       <th>① ${esc(p1.name)}</th>
+       <th>② ${esc(p2.name)}</th>
+       <th>比較</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${stats.map(([label,key,unit])=>`
+       <tr>
+        <td>${label}</td>
+        <td>${display(s1[key])}${s1[key]===undefined?"":unit}</td>
+        <td>${display(s2[key])}${s2[key]===undefined?"":unit}</td>
+        <td>${judge(s1[key],s2[key],key)}</td>
+       </tr>
+      `).join("")}
+     </tbody>
+    </table>
+   </div>
+  </div>
+ `;
+}
+  function compareTeamVenues(){
+ const matches=seasonMatches();
+
+ const home=matches.filter(m=>m.venue==="HOME");
+ const away=matches.filter(m=>m.venue==="AWAY");
+
+ const result=document.getElementById("comparisonResult");
+
+ if(!home.length||!away.length){
+  result.innerHTML=`
+   <div class="notice">
+    ホーム戦・アウェイ戦の両方に試合データが必要です。
+   </div>
+  `;
+  return;
+ }
+
+ const analyze=ms=>{
+  const wins=ms.filter(m=>m.gf>m.ga).length;
+  const draws=ms.filter(m=>m.gf===m.ga).length;
+  const losses=ms.filter(m=>m.gf<m.ga).length;
+  const gf=ms.reduce((s,m)=>s+Number(m.gf||0),0);
+  const ga=ms.reduce((s,m)=>s+Number(m.ga||0),0);
+  const points=wins*3+draws;
+
+  return {
+   matches:ms.length,
+   wins,draws,losses,
+   gf,ga,
+   points,
+   avgGF:(gf/ms.length).toFixed(2),
+   avgGA:(ga/ms.length).toFixed(2),
+   winRate:(wins/ms.length*100).toFixed(1)
+  };
+ };
+
+ const h=analyze(home);
+ const a=analyze(away);
+ const insight=
+  h.points>a.points
+   ?"ホーム戦の方が勝点を多く獲得しています。"
+   :h.points<a.points
+   ?"アウェイ戦の方が勝点を多く獲得しています。"
+   :"ホーム戦とアウェイ戦の勝点は同じです。";
+ const rows=[
+  ["試合数","matches","試合"],
+  ["勝利","wins","勝"],
+  ["引分","draws","分"],
+  ["敗戦","losses","敗"],
+  ["得点","gf","点"],
+  ["失点","ga","点"],
+  ["勝点","points","点"],
+  ["平均得点","avgGF","点"],
+  ["平均失点","avgGA","点"],
+  ["勝率","winRate","%"]
+ ];
+
+  result.innerHTML=`
+  <h3>HOME vs AWAY</h3>
+
+  <div class="notice">
+   <strong>COMPARISON INSIGHT</strong>
+   <p>${insight}</p>
+  </div>
+
+  <div class="card">
+   <div class="card-title">TEAM PERFORMANCE</div>
+
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>項目</th>
+       <th>HOME</th>
+       <th>AWAY</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${rows.map(([label,key,unit])=>`
+       <tr>
+        <td>${label}</td>
+        <td>${h[key]}${unit}</td>
+        <td>${a[key]}${unit}</td>
+       </tr>
+      `).join("")}
+     </tbody>
+    </table>
+   </div>
+  </div>
+ `;
+}
+  let rankingSort="POINTS";
+ function compareTeamCompetitions(){
+ const matches=seasonMatches();
+ const result=document.getElementById("comparisonResult");
+
+ const competitions=[...new Set(
+  matches.map(m=>m.competition).filter(Boolean)
+ )];
+
+ if(competitions.length<2){
+  result.innerHTML=`
+   <div class="notice">
+    大会別比較には、2種類以上の大会の試合登録が必要です。
+   </div>
+  `;
+  return;
+ }
+
+  const rows=competitions.map(name=>{
+  const ms=matches.filter(m=>m.competition===name);
+  const wins=ms.filter(m=>m.gf>m.ga).length;
+  const draws=ms.filter(m=>m.gf===m.ga).length;
+  const losses=ms.filter(m=>m.gf<m.ga).length;
+  const gf=ms.reduce((s,m)=>s+Number(m.gf||0),0);
+  const ga=ms.reduce((s,m)=>s+Number(m.ga||0),0);
+
+  return {
+   name,
+   matches:ms.length,
+   wins,draws,losses,
+   gf,ga,
+   points:wins*3+draws,
+   avgGF:(gf/ms.length).toFixed(2),
+   avgGA:(ga/ms.length).toFixed(2),
+   winRate:(wins/ms.length*100).toFixed(1)
+  };
+ });
+  const ranking=[...rows].sort((a,b)=>{
+ if(rankingSort==="WINRATE"){
+  return Number(b.winRate)-Number(a.winRate);
+ }
+ if(rankingSort==="GF"){
+  return b.gf-a.gf;
+ }
+ if(rankingSort==="GD"){
+  return (b.gf-b.ga)-(a.gf-a.ga);
+ }
+ if(rankingSort==="AVGGF"){
+  return Number(b.avgGF)-Number(a.avgGF);
+ }
+ return b.points-a.points||
+  Number(b.avgGF)-Number(a.avgGF)||
+  Number(a.avgGA)-Number(b.avgGA);
+});
+    const topPoints=Math.max(...rows.map(r=>r.points));
+    const rankingLabels={
+  POINTS:"勝点順",
+  WINRATE:"勝率順",
+  GF:"得点順",
+  GD:"得失点差順",
+  AVGGF:"平均得点順"
+ };
+ const rankingLabel=rankingLabels[rankingSort]||"勝点順";
+ const bestPoints=[...rows].sort((a,b)=>b.points-a.points)[0];
+ const bestAttack=[...rows].sort((a,b)=>Number(b.avgGF)-Number(a.avgGF))[0];
+ const bestDefense=[...rows].sort((a,b)=>Number(a.avgGA)-Number(b.avgGA))[0];
+
+ const insight=`
+  <p>🏆 最多勝点：${esc(bestPoints.name)}（${bestPoints.points}点）</p>
+  <p>⚽ 最高得点力：${esc(bestAttack.name)}（平均${bestAttack.avgGF}得点）</p>
+  <p>🛡️ 最少失点率：${esc(bestDefense.name)}（平均${bestDefense.avgGA}失点）</p>
+ `;
+ result.innerHTML=`
+  <h3>COMPETITION COMPARISON</h3>
+ <div class="notice">
+  <strong>COMPARISON INSIGHT</strong>
+  ${insight}
+ </div>
+  <p class="muted">
+  RANKING RULE：${rankingLabel}
+ </p>
+  <div class="card">
+   <div class="card-title">COMPETITION STATS</div>
+   <div class="field">
+ <label>ランキング並び替え</label>
+ <select onchange="rankingSort=this.value;compareTeamCompetitions()">
+  <option value="POINTS" ${rankingSort==="POINTS"?"selected":""}>勝点順</option>
+<option value="WINRATE" ${rankingSort==="WINRATE"?"selected":""}>勝率順</option>
+<option value="GF" ${rankingSort==="GF"?"selected":""}>得点順</option>
+<option value="GD" ${rankingSort==="GD"?"selected":""}>得失点差順</option>
+<option value="AVGGF" ${rankingSort==="AVGGF"?"selected":""}>平均得点順</option>
+ </select>
+</div>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+             <th>順位</th>
+       <th>大会</th>
+       <th>勝点差</th>
+       <th>得失点差</th>
+       <th>試合</th>
+       <th>勝</th>
+       <th>分</th>
+       <th>敗</th>
+       <th>得点</th>
+<th>失点</th>
+<th>平均得点</th>
+<th>平均失点</th>
+<th>勝率</th>
+<th>勝点</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${ranking.map((r,i)=>`
+       <tr>
+        <td>
+ <span class="badge ${i===0?"gold":i===1?"silver":i===2?"bronze":""}">
+  ${i+1}位
+ </span>
+</td>
+        <td>${esc(r.name)}</td>
+        <td>${r.points-topPoints===0?"—":`-${topPoints-r.points}`}</td>
+        <td>${r.gf-r.ga>0?`+${r.gf-r.ga}`:r.gf-r.ga}</td>
+        <td>${r.matches}</td>
+        <td>${r.wins}</td>
+        <td>${r.draws}</td>
+        <td>${r.losses}</td>
+                <td>${r.gf}</td>
+        <td>${r.ga}</td>
+        <td>${r.avgGF}</td>
+<td>${r.avgGA}</td>
+<td>${r.winRate}%</td>
+<td>${r.points}</td>
+       </tr>
+      `).join("")}
+     </tbody>
+    </table>
+   </div>
+  </div>
+ `;
+} 
+/* PLACEHOLDER PAGES */
+function renderPlaceholder(p){let desc={"COMPARISON":"試合・選手・シーズンのデータ比較","REPORT STUDIO":"分析レポート作成","CUSTOM ANALYSIS":"条件を設定したデータ分析","RESEARCH HUB":"テーマ・仮説・資料・研究内容の管理","VISSEL AI":"AI分析支援","DATA SOURCES":"データ・記事・動画・SNSなどの管理","DATA MANAGEMENT":"データのバックアップ・復元","SETTINGS":"アプリ設定"};document.getElementById("content").innerHTML=`${banner()}<div class="page-header"><div><div class="eyebrow">MODULE</div><h2>${p}</h2><p>${desc[p]||""}</p></div></div><div class="card"><div class="notice">この機能は今後の開発予定です。TEAM ANALYSIS v0.6の開発が進行中です。</div><div class="mini-list"><div class="mini-row"><span>UI / NAVIGATION</span><strong style="color:var(--green)">READY</strong></div><div class="mini-row"><span>DATA CONNECTION</span><strong class="muted">PLANNED</strong></div><div class="mini-row"><span>ANALYSIS FEATURES</span><strong class="muted">PLANNED</strong></div></div></div>`}
+
+/* SEASON MANAGEMENT */
+function updateSeasonSelect(){let sel=document.getElementById("seasonSelect");sel.innerHTML=state.seasons.sort((a,b)=>startYear(b)-startYear(a)).map(s=>`<option value="${s}" ${s===state.activeSeason?"selected":""}>${s}</option>`).join("")}
+document.getElementById("seasonSelect").onchange=e=>{state.activeSeason=e.target.value;saveState();render()}
+function openSeasonManager(){document.getElementById("modal").innerHTML=`<h3>SEASON MANAGEMENT</h3><p class="muted">シーズン切り替え・履歴管理</p><div class="notice">現在：${esc(state.activeSeason)}<br>過去の試合・選手データは保持されます。</div><div class="field"><label>次のシーズン</label><input id="nextSeasonInput" value="${nextSeason(state.activeSeason)}"></div><div class="modal-actions"><button class="btn" onclick="closeModal()">閉じる</button><button class="btn" onclick="exportJSON()">バックアップ</button>
+<button class="btn" onclick="document.getElementById('importFile').click()">バックアップ読み込み</button><button class="btn" onclick="checkBackupHistory()">履歴確認</button>
+<input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this.files[0]);this.value=''"><button class="btn btn-red" onclick="advanceSeason()">NEXT SEASON</button></div><hr style="border-color:var(--border);margin:18px 0"><div class="field"><label>保存済みシーズン</label><select id="seasonJump">${state.seasons.map(s=>`<option ${s===state.activeSeason?"selected":""}>${s}</option>`).join("")}</select></div><div class="modal-actions"><button class="btn" onclick="jumpSeason()">切り替え</button></div>`;openModal()}
+function advanceSeason(){let n=nextSeasonInput.value.trim();if(!/^\d{4}\/\d{2}$/.test(n)){showToast("YYYY/YY形式で入力してください");return}if(state.seasons.includes(n)){showToast("登録済みシーズンです");return}if(!confirm(`${state.activeSeason}から${n}へ移行しますか？`))return;state.seasons.push(n);state.activeSeason=n;saveState();updateSeasonSelect();closeModal();render();showToast("新シーズン開始")}
+function jumpSeason(){state.activeSeason=seasonJump.value;saveState();updateSeasonSelect();closeModal();render()}
+
+function exportJSON(){
+ if(!state||!Array.isArray(state.matches)){
+  alert("保存データが正常ではないため、バックアップを中止しました。");
+  return;
+ }
+
+ try{
+  let data=JSON.stringify(state,null,2);
+  let blob=new Blob([data],{type:"application/json"});
+  let url=URL.createObjectURL(blob);
+  let a=document.createElement("a");
+
+  let date=new Date();
+  let stamp=[
+   date.getFullYear(),
+   String(date.getMonth()+1).padStart(2,"0"),
+   String(date.getDate()).padStart(2,"0"),
+   String(date.getHours()).padStart(2,"0"),
+   String(date.getMinutes()).padStart(2,"0")
+  ].join("");
+
+  a.href=url;
+  a.download="vissel-analytics-backup-"+stamp+".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+
+  showToast("バックアップ出力");
+
+ }catch(e){
+  alert("バックアップ出力に失敗しました。\n"+e.message);
+ }
+}
+
+function importJSON(file){
+ if(!file)return;
+
+ let reader=new FileReader();
+
+ reader.onload=function(){
+  try{
+   let imported=JSON.parse(reader.result);
+
+   if(!imported||
+      !Array.isArray(imported.matches)||
+      !Array.isArray(imported.players)||
+      !Array.isArray(imported.seasons)){
+    throw new Error("バックアップの形式が正しくありません");
+   }
+
+   if(!confirm(
+    "バックアップを読み込みますか？\n"+
+    "試合数："+imported.matches.length+"\n"+
+    "選手数："+imported.players.length+"\n"+
+    "現在のデータは置き換わります。"
+   ))return;
+
+   state=imported;
+   saveState();
+   alert("バックアップを読み込みました。画面を再読み込みしてください。");
+
+  }catch(e){
+   alert("読み込みに失敗しました。\n"+e.message);
+  }
+ };
+
+ reader.onerror=function(){
+  alert("ファイルを読み込めませんでした。");
+ };
+
+ reader.readAsText(file);
+}
+
+/* SEARCH / MODALS */
+function openSearch(){document.getElementById("modal").innerHTML=`<h3>SEARCH</h3><div class="field"><label>ページ検索</label><input id="searchInput" placeholder="ページ名" oninput="searchPages()"></div><div id="searchResults" class="mini-list" style="margin-top:12px"></div><div class="modal-actions"><button class="btn" onclick="closeModal()">閉じる</button></div>`;openModal();searchPages()}
+function searchPages(){let q=(searchInput.value||"").toLowerCase(),pages=["HOME","MATCH CENTER","TEAM ANALYSIS","PLAYER ANALYSIS","COMPARISON","REPORT STUDIO","PLAYER DATABASE","CUSTOM ANALYSIS","RESEARCH HUB","VISSEL AI","DATA SOURCES","DATA MANAGEMENT","SETTINGS"];searchResults.innerHTML=pages.filter(p=>p.toLowerCase().includes(q)).map(p=>`<div class="mini-row" onclick="closeModal();setPage('${p}')" style="cursor:pointer">${p}<span>→</span></div>`).join("")||`<div class="empty">該当なし</div>`}
+function openModal(){modalBackdrop.style.display="flex"}
+function closeModal(){modalBackdrop.style.display="none"}
+restoreSidebar();updateSeasonSelect();render();
+</script>
+</body>
+</html>
